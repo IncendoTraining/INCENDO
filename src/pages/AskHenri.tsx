@@ -60,7 +60,7 @@ export function AskHenriPage() {
   const { user, profile } = useAuth();
   const [params, setParams] = useSearchParams();
   const { credits, error: creditsError, reload: reloadCredits } = useQuestionCredits(user?.id);
-  const paymentState = usePaymentReturn(params.get('payment'), params.get('order'), reloadCredits);
+  const { state: paymentState, dismiss: dismissPayment } = usePaymentReturn(params.get('payment'), params.get('order'), reloadCredits);
   const [showBuy, setShowBuy] = useState(false);
   const [name, setName] = useState(profile?.first_name ?? '');
   const [email, setEmail] = useState(user?.email ?? '');
@@ -129,7 +129,7 @@ export function AskHenriPage() {
         subtitle="Send Henri one focused question about your training or racing and get his answer by email."
       />
 
-      <PaymentStatusBanner state={paymentState} onDismiss={() => setParams({}, { replace: true })} messages={PURCHASE_MESSAGES} />
+      <PaymentStatusBanner state={paymentState} onDismiss={() => { dismissPayment(); setParams({}, { replace: true }); }} messages={PURCHASE_MESSAGES} />
       {creditsError && <ErrorBanner message={creditsError} />}
 
       {sent ? (

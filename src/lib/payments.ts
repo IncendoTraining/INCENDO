@@ -65,7 +65,11 @@ const POLL_MS = 2500;
 const MAX_POLLS = 12;
 
 // After Yoco redirects back, ask the server to confirm the order with Yoco until it settles.
-export function usePaymentReturn(payment: string | null, orderId: string | null, onPaid: () => void): PaymentReturnState {
+// Returns the current state plus a `dismiss` function: clearing the ?payment=/&order= URL
+// params alone does not hide the banner, because this state is only derived from those
+// params once (on mount) and then updated independently by the polling effect below, so a
+// dismiss button must also reset this state directly, which is what `dismiss` does.
+export function usePaymentReturn(payment: string | null, orderId: string | null, onPaid: () => void): { state: PaymentReturnState; dismiss: () => void } {
   const [state, setState] = useState<PaymentReturnState>(() => {
     if (payment === 'cancelled') return 'cancelled';
     if (payment === 'success' && orderId) return 'confirming';
@@ -98,5 +102,5 @@ export function usePaymentReturn(payment: string | null, orderId: string | null,
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [payment, orderId]);
 
-  return state;
+  return { state, dismiss: () => setState('idle') };
 }

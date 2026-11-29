@@ -29,7 +29,7 @@ export function VideoMessagePage() {
   const { user } = useAuth();
   const [params, setParams] = useSearchParams();
   const { items, error, reload } = useMyVideoRequests(user?.id);
-  const paymentState = usePaymentReturn(params.get('payment'), params.get('order'), reload);
+  const { state: paymentState, dismiss: dismissPayment } = usePaymentReturn(params.get('payment'), params.get('order'), reload);
 
   return (
     <div className="surface-page max-w-3xl space-y-8">
@@ -57,7 +57,7 @@ export function VideoMessagePage() {
         ))}
       </div>
 
-      <PaymentStatusBanner state={paymentState} onDismiss={() => setParams({}, { replace: true })} messages={PURCHASE_MESSAGES} />
+      <PaymentStatusBanner state={paymentState} onDismiss={() => { dismissPayment(); setParams({}, { replace: true }); }} messages={PURCHASE_MESSAGES} />
 
       {items.length > 0 && (
         <section className="space-y-3" aria-labelledby="my-videos">

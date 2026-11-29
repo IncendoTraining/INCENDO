@@ -28,8 +28,7 @@ export function PlanDetailPage() {
   const { redeem } = useRedeemPlan();
   const [params, setParams] = useSearchParams();
   const tabParam = params.get('tab');
-  const paymentState = usePaymentReturn(params.get('payment'), params.get('order'), reloadEntitlements);
-  const [paymentDismissed, setPaymentDismissed] = useState(false);
+  const { state: paymentState, dismiss: dismissPayment } = usePaymentReturn(params.get('payment'), params.get('order'), reloadEntitlements);
   // Plans delivered only as a PDF have no in-app sessions, so the full plan replaces the weeks list.
   const guideOnly = unlocked && progress.totalSessions === 0 && !!product?.pdf_storage_path;
   const defaultTab: Tab = guideOnly ? 'guide' : 'weeks';
@@ -105,12 +104,10 @@ export function PlanDetailPage() {
         <ArrowLeft className="h-4 w-4" /> Plan Library
       </Link>
 
-      {!paymentDismissed && (
-        <PaymentStatusBanner
-          state={paymentState}
-          onDismiss={() => { setPaymentDismissed(true); setParams({}, { replace: true }); }}
-        />
-      )}
+      <PaymentStatusBanner
+        state={paymentState}
+        onDismiss={() => { dismissPayment(); setParams({}, { replace: true }); }}
+      />
 
       {/* Hero */}
       <Card className="overflow-hidden animate-fade-in">
