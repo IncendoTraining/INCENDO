@@ -11,7 +11,10 @@
 
 2. New Data
 - Inserts the paid plan "BEGINNER 70.3 – 24-WEEK TRAINING PLAN" (R2,499) with a fixed id
-  and slug `beginner-70-3-24-week`. Skipped if it already exists.
+  and slug `beginner-70-3-24-week`. Migration 0025 may already have created this row
+  as a bare placeholder (name only) to satisfy a foreign key from training_weeks that
+  is seeded before this migration runs; this insert upserts onto that same id so the
+  product ends up fully populated either way.
 
 3. Security
 - No policy changes. Existing product policies apply (published plans readable by signed-in
@@ -67,4 +70,21 @@ INSERT INTO products (
     'disclaimer', 'This programme is general educational coaching guidance and is not an individualised medical or training prescription. Adjust sessions to your ability and conditions, and seek qualified medical or coaching advice where appropriate.'
   ),
   true
-) ON CONFLICT (id) DO NOTHING;
+) ON CONFLICT (id) DO UPDATE SET
+  slug = EXCLUDED.slug,
+  name = EXCLUDED.name,
+  subtitle = EXCLUDED.subtitle,
+  description = EXCLUDED.description,
+  intro = EXCLUDED.intro,
+  duration_weeks = EXCLUDED.duration_weeks,
+  category = EXCLUDED.category,
+  level = EXCLUDED.level,
+  access_type = EXCLUDED.access_type,
+  price_cents = EXCLUDED.price_cents,
+  disciplines = EXCLUDED.disciplines,
+  purchase_url = EXCLUDED.purchase_url,
+  preview_images = EXCLUDED.preview_images,
+  audience = EXCLUDED.audience,
+  included = EXCLUDED.included,
+  guidance = products.guidance || EXCLUDED.guidance,
+  is_active = EXCLUDED.is_active;

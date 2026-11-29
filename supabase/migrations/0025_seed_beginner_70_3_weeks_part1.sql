@@ -15,8 +15,16 @@
 
 4. Notes
 1. Idempotent: weeks use ON CONFLICT DO NOTHING; constraint is only replaced if it lacks `race`.
-2. The product id is the fixed id set when the product was seeded.
+2. The product id is the fixed id used throughout the Beginner 70.3 24-week plan's
+   migrations. A placeholder row is inserted first (name only) so the foreign key
+   below is satisfiable regardless of migration order; migration 0028 upserts the
+   full product data (name, pricing, guidance, etc.) onto this same row.
 */
+
+INSERT INTO products (id, name)
+VALUES ('c3f8b2d1-5e6a-4b7c-8d9e-3f4a5b6c7d02', 'BEGINNER 70.3 – 24-WEEK TRAINING PLAN')
+ON CONFLICT (id) DO NOTHING;
+
 DO $$
 DECLARE cname text;
 BEGIN

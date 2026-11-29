@@ -13,7 +13,12 @@
 - No changes to tables, policies or grants.
 
 3. Notes
-1. Idempotent: product uses ON CONFLICT (id) DO NOTHING; weeks use ON CONFLICT DO NOTHING.
+1. Migration 0033 (the 18-week daily-session seed) joins against this product's
+   `training_weeks`, so that migration creates this same product + weeks seed first
+   to guarantee it finds its weeks regardless of ordering. This migration upserts the
+   full product data onto that same row; the weeks insert here is now a no-op since
+   0033 already created them with ON CONFLICT DO NOTHING, but is kept for clarity and
+   so this migration is independently complete if ever replayed on its own.
 */
 
 INSERT INTO products (
@@ -86,7 +91,24 @@ INSERT INTO products (
     )
   ),
   true
-) ON CONFLICT (id) DO NOTHING;
+) ON CONFLICT (id) DO UPDATE SET
+  slug = EXCLUDED.slug,
+  name = EXCLUDED.name,
+  subtitle = EXCLUDED.subtitle,
+  description = EXCLUDED.description,
+  intro = EXCLUDED.intro,
+  duration_weeks = EXCLUDED.duration_weeks,
+  category = EXCLUDED.category,
+  level = EXCLUDED.level,
+  access_type = EXCLUDED.access_type,
+  price_cents = EXCLUDED.price_cents,
+  disciplines = EXCLUDED.disciplines,
+  purchase_url = EXCLUDED.purchase_url,
+  preview_images = EXCLUDED.preview_images,
+  audience = EXCLUDED.audience,
+  included = EXCLUDED.included,
+  guidance = products.guidance || EXCLUDED.guidance,
+  is_active = EXCLUDED.is_active;
 
 INSERT INTO training_weeks (product_id, week_number, title, objectives, block_notes)
 SELECT 'c3f8b2d1-5e6a-4b7c-8d9e-3f4a5b6c7d18', v.n, v.t, v.o,
