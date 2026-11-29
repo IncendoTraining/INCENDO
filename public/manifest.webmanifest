@@ -1,0 +1,16 @@
+{
+  "name": "Train With INCENDO",
+  "short_name": "INCENDO",
+  "description": "Free training advice, expert tips and structured training plans for everyone — from beginners to elite athletes.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    {
+      "src": "/assets/images/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
