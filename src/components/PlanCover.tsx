@@ -1,6 +1,5 @@
 import { Waves, Bike, Footprints, Dumbbell, Moon, type LucideIcon } from 'lucide-react';
 import type { Product } from '@/lib/types';
-import { Logo } from '@/components/Logo';
 import { classNames } from '@/lib/format';
 
 const DISCIPLINES: Record<string, { icon: LucideIcon; label: string }> = {
@@ -25,10 +24,7 @@ export function PlanCover({ product, className, size = 'md' }: { product: Produc
       <div className="absolute right-16 -bottom-24 h-56 w-56 rounded-full border-[10px] border-white/5" />
       <div className="absolute inset-x-0 bottom-0 h-1 bg-gradient-to-r from-incendo-500 via-incendo-400 to-transparent" />
       <div className={classNames('relative h-full flex flex-col justify-between', big ? 'p-6 sm:p-8' : 'p-5')}>
-        <div className="flex items-center justify-between">
-          <span className="inline-flex items-center rounded-lg bg-white px-2 py-1">
-            <Logo className={big ? 'h-6 w-auto' : 'h-5 w-auto'} />
-          </span>
+        <div className="flex items-center justify-end">
           <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-white/70">{product.duration_weeks} weeks</span>
         </div>
         <div>
