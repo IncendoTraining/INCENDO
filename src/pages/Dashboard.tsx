@@ -52,14 +52,6 @@ export function DashboardPage() {
 
       <InstallAppBanner />
 
-      {/* Tip of the day */}
-      {dailyTip && (
-        <section className="animate-fade-in">
-          <SectionHeading title="Tip of the day" />
-          <TipCard tip={dailyTip} />
-        </section>
-      )}
-
       {/* Today's training */}
       <section>
         <SectionHeading title="Today's training" />
@@ -84,6 +76,14 @@ export function DashboardPage() {
           </Card>
         )}
       </section>
+
+      {/* Tip of the day */}
+      {dailyTip && (
+        <section className="animate-fade-in">
+          <SectionHeading title="Tip of the day" />
+          <TipCard tip={dailyTip} />
+        </section>
+      )}
 
       {/* Explore training plans */}
       <section>

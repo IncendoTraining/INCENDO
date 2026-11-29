@@ -4,7 +4,7 @@ import {
   GraduationCap, Search, PlayCircle, FileText, Lightbulb, ChevronRight,
 } from 'lucide-react';
 import { Card, Spinner, EmptyState, PageHeader, Badge } from '@/components/ui';
-import { TipCard } from '@/components/TipCard';
+import { TipCarousel } from '@/components/TipCarousel';
 import { useEducationalContent } from '@/lib/learnHooks';
 import { youtubeId, type EducationalContentType } from '@/lib/learn';
 import { classNames } from '@/lib/format';
@@ -76,9 +76,7 @@ export function LearnPage() {
       {tips.length > 0 && (
         <section className="animate-fade-in">
           <h2 className="text-xl font-bold mb-4">Quick tips</h2>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {tips.map((tip) => <TipCard key={tip.id} tip={tip} />)}
-          </div>
+          <TipCarousel tips={tips} />
         </section>
       )}
 
