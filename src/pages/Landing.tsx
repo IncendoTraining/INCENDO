@@ -130,7 +130,11 @@ export function LandingPage() {
     setMode('signup');
     setError('');
     setLoginOpen(true);
-    document.getElementById('auth-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    // Scroll to the login card itself (not the top of the sign-up card above it), after
+    // giving the panel's expand transition a moment to start so the final position is accurate.
+    setTimeout(() => {
+      document.getElementById('login-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 50);
   };
 
   const openSignup = () => {
@@ -399,7 +403,7 @@ function LoginPanel({ open, onToggle, email, setEmail, password, setPassword, on
   }, [open]);
 
   return (
-    <div className={`mt-4 rounded-2xl border bg-white shadow-card transition-colors duration-300 ${open ? 'border-incendo-500/40' : 'border-ink-200 hover:border-ink-300'}`}>
+    <div id="login-card" className={`mt-4 scroll-mt-6 rounded-2xl border bg-white shadow-card transition-colors duration-300 ${open ? 'border-incendo-500/40' : 'border-ink-200 hover:border-ink-300'}`}>
       <button
         type="button"
         onClick={onToggle}
