@@ -594,9 +594,30 @@ const TYPE_LABEL: Record<EducationalContentType, string> = {
 };
 
 function LibraryTab() {
+  const { session } = useAuth();
   const { items, loading, reload } = useEducationalContentAdmin();
   const [showForm, setShowForm] = useState(false);
   const [editing, setEditing] = useState<EducationalContent | null>(null);
+  const [syncing, setSyncing] = useState(false);
+  const [syncMsg, setSyncMsg] = useState('');
+
+  const syncYoutube = async () => {
+    setSyncing(true);
+    setSyncMsg('');
+    try {
+      const res = await fetch(`${SUPABASE_URL}/functions/v1/youtube-sync`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session?.access_token}` },
+      });
+      const body = await res.json().catch(() => null);
+      if (!res.ok) throw new Error(body?.error ?? 'Sync failed.');
+      setSyncMsg(`Synced: ${body.created} new, ${body.updated} updated, ${body.skipped} skipped.`);
+      reload();
+    } catch (e) {
+      setSyncMsg((e as Error).message);
+    }
+    setSyncing(false);
+  };
 
   const toggleField = async (item: EducationalContent, field: 'published' | 'featured') => {
     await supabase.from('educational_content').update({ [field]: !item[field] }).eq('id', item.id);
@@ -615,10 +636,17 @@ function LibraryTab() {
     <div className="space-y-4">
       <div className="flex justify-between items-center flex-wrap gap-2">
         <h2 className="text-lg font-semibold text-ink-950">Learn library</h2>
-        <button onClick={() => { setEditing(null); setShowForm(true); }} className="btn-primary text-sm">
-          <Plus className="h-4 w-4" /> New content
-        </button>
+        <div className="flex gap-2">
+          <button onClick={syncYoutube} disabled={syncing} className="btn-secondary text-sm">
+            <RefreshCw className={classNames('h-4 w-4', syncing && 'animate-spin')} /> {syncing ? 'Syncing…' : 'Sync YouTube now'}
+          </button>
+          <button onClick={() => { setEditing(null); setShowForm(true); }} className="btn-primary text-sm">
+            <Plus className="h-4 w-4" /> New content
+          </button>
+        </div>
       </div>
+
+      {syncMsg && <p className="text-xs text-ink-700">{syncMsg}</p>}
 
       {items.length === 0 ? (
         <EmptyState
