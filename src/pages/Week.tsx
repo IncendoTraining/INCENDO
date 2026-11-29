@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useParams, useSearchParams, Link } from 'react-router-dom';
-import { ArrowLeft, CheckCircle2, Circle, Clock, FileText, HelpCircle, Lightbulb, Target, Trophy, ChevronRight, Lock } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, Circle, Clock, FileText, HelpCircle, Lightbulb, Target, Trophy, ChevronRight, Lock, GraduationCap, Apple, HeartPulse } from 'lucide-react';
 import { useEntitlements, useProduct, usePlanActivations } from '@/lib/hooks';
 import { usePlanProgress } from '@/lib/planProgress';
 import { canAccessPlan } from '@/lib/plans';
@@ -186,6 +186,35 @@ export function WeekPage() {
                 <ChevronRight className="h-5 w-5" />
               </Card>
             </Link>
+          )}
+
+          {meta && (meta.coaching_lesson || meta.nutrition_advice || meta.recovery_advice) && (
+            <div className="space-y-3">
+              {meta.coaching_lesson && (
+                <Card className="p-5 border-l-4 border-l-incendo-500">
+                  <p className="flex items-center gap-2 text-xs uppercase tracking-wider font-semibold text-incendo-600">
+                    <GraduationCap className="h-4 w-4" /> Coaching lesson
+                  </p>
+                  <p className="mt-2 text-sm text-ink-900 leading-relaxed">{meta.coaching_lesson}</p>
+                </Card>
+              )}
+              {meta.nutrition_advice && (
+                <Card className="p-5 border-l-4 border-l-success-500">
+                  <p className="flex items-center gap-2 text-xs uppercase tracking-wider font-semibold text-success-700">
+                    <Apple className="h-4 w-4" /> Nutrition this week
+                  </p>
+                  <p className="mt-2 text-sm text-ink-900 leading-relaxed">{meta.nutrition_advice}</p>
+                </Card>
+              )}
+              {meta.recovery_advice && (
+                <Card className="p-5 border-l-4 border-l-warning-500">
+                  <p className="flex items-center gap-2 text-xs uppercase tracking-wider font-semibold text-warning-600">
+                    <HeartPulse className="h-4 w-4" /> Recovery this week
+                  </p>
+                  <p className="mt-2 text-sm text-ink-900 leading-relaxed">{meta.recovery_advice}</p>
+                </Card>
+              )}
+            </div>
           )}
 
           {meta?.check_in_questions && meta.check_in_questions.length > 0 && (

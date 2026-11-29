@@ -101,6 +101,9 @@ export interface TrainingWeek {
   time_estimate: string | null;
   block_notes: string | null;
   check_in_questions: string[];
+  coaching_lesson: string | null;
+  nutrition_advice: string | null;
+  recovery_advice: string | null;
   created_at: string;
 }
 
