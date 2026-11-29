@@ -18,16 +18,19 @@ export function TipCarousel({ tips }: { tips: Pick<EducationalContent, 'id' | 'c
   }, []);
 
   useEffect(() => {
-    updateArrows();
     const el = trackRef.current;
     if (!el) return;
+    el.scrollLeft = 0;
+    updateArrows();
     el.addEventListener('scroll', updateArrows, { passive: true });
     window.addEventListener('resize', updateArrows);
     return () => {
       el.removeEventListener('scroll', updateArrows);
       window.removeEventListener('resize', updateArrows);
     };
-  }, [updateArrows, tips.length]);
+    // Re-run (and reset scroll) whenever the tip list itself changes, e.g. a category filter.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [updateArrows, tips]);
 
   const scrollBy = (dir: 1 | -1) => {
     const el = trackRef.current;

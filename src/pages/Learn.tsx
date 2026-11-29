@@ -23,6 +23,18 @@ export function LearnPage() {
   const tips = useMemo(() => allItems.filter((i) => i.content_type === 'tip'), [allItems]);
   const items = useMemo(() => allItems.filter((i) => i.content_type !== 'tip'), [allItems]);
 
+  const [tipCategory, setTipCategory] = useState('All');
+
+  const tipCategories = useMemo(() => {
+    const used = Array.from(new Set(tips.map((i) => i.category).filter(Boolean)));
+    return ['All', ...used.sort((a, b) => a.localeCompare(b))];
+  }, [tips]);
+
+  const filteredTips = useMemo(
+    () => (tipCategory === 'All' ? tips : tips.filter((t) => t.category === tipCategory)),
+    [tips, tipCategory],
+  );
+
   const categories = useMemo(() => {
     const used = Array.from(new Set(items.map((i) => i.category).filter(Boolean)));
     return ['All', ...used.sort((a, b) => a.localeCompare(b))];
@@ -76,7 +88,29 @@ export function LearnPage() {
       {tips.length > 0 && (
         <section className="animate-fade-in">
           <h2 className="text-xl font-bold mb-4">Quick tips</h2>
-          <TipCarousel tips={tips} />
+          {tipCategories.length > 2 && (
+            <div className="flex gap-2 overflow-x-auto scrollbar-thin -mx-1 px-1 mb-4">
+              {tipCategories.map((c) => (
+                <button
+                  key={c}
+                  onClick={() => setTipCategory(c)}
+                  className={classNames(
+                    'chip border whitespace-nowrap transition-colors',
+                    tipCategory === c
+                      ? 'bg-incendo-500 text-white border-incendo-500'
+                      : 'border-ink-200 text-ink-800 hover:bg-ink-50 hover:border-ink-300'
+                  )}
+                >
+                  {c}
+                </button>
+              ))}
+            </div>
+          )}
+          {filteredTips.length > 0 ? (
+            <TipCarousel tips={filteredTips} />
+          ) : (
+            <p className="text-sm text-ink-700">No tips in this category yet.</p>
+          )}
         </section>
       )}
 
