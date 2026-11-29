@@ -86,7 +86,7 @@ export function InstallGuideModal({ open, onClose }: { open: boolean; onClose: (
       >
         <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-ink-200 sm:hidden" />
         <div className="flex items-start gap-4">
-          <img src="/icon-192.png" alt="" className="h-14 w-14 rounded-2xl shadow-sm shrink-0" />
+          <img src="/assets/images/icon-512.png" alt="" className="h-14 w-14 rounded-2xl shadow-sm shrink-0" />
           <div className="flex-1 min-w-0">
             <h2 id="install-guide-title" className="text-lg font-bold text-ink-950 leading-tight">Add INCENDO to your Home Screen</h2>
             <p className="mt-1 text-sm text-ink-700">Open your training in one tap — no app store needed.</p>
