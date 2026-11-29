@@ -18,6 +18,7 @@ import { InstallAppBanner } from '@/components/InstallApp';
 import { CoachingEnquiryCard } from '@/components/CoachingEnquiryCard';
 import { VideoMessagePromo } from '@/components/VideoMessagePromo';
 import { TodaySessionCard } from '@/components/TodaySession';
+import { TipCard } from '@/components/TipCard';
 import { Thumb } from './Learn';
 import type { EducationalContent } from '@/lib/learn';
 
@@ -31,8 +32,13 @@ export function DashboardPage() {
   }
 
   const firstName = profile?.first_name || 'Athlete';
+  const articlesAndVideos = content.filter((c) => c.content_type !== 'tip');
   const featured: EducationalContent | undefined =
-    content.find((c) => c.featured) ?? content[0];
+    articlesAndVideos.find((c) => c.featured) ?? articlesAndVideos[0];
+  const tips = content.filter((c) => c.content_type === 'tip');
+  // A stable "tip of the day": same tip all day for everyone, rotates daily.
+  const dayOfYear = Math.floor((Date.now() - new Date(new Date().getFullYear(), 0, 0).getTime()) / 86400000);
+  const dailyTip = tips.length > 0 ? tips[dayOfYear % tips.length] : null;
   const fullName = [profile?.first_name, profile?.last_name].filter(Boolean).join(' ') || '[your name]';
   const currentPlan = activations.find((a) => !a.is_completed && a.product)?.product?.name ?? null;
 
@@ -45,6 +51,14 @@ export function DashboardPage() {
       </div>
 
       <InstallAppBanner />
+
+      {/* Tip of the day */}
+      {dailyTip && (
+        <section className="animate-fade-in">
+          <SectionHeading title="Tip of the day" />
+          <TipCard tip={dailyTip} />
+        </section>
+      )}
 
       {/* Today's training */}
       <section>

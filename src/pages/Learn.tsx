@@ -4,6 +4,7 @@ import {
   GraduationCap, Search, PlayCircle, FileText, Lightbulb, ChevronRight,
 } from 'lucide-react';
 import { Card, Spinner, EmptyState, PageHeader, Badge } from '@/components/ui';
+import { TipCard } from '@/components/TipCard';
 import { useEducationalContent } from '@/lib/learnHooks';
 import { youtubeId, type EducationalContentType } from '@/lib/learn';
 import { classNames } from '@/lib/format';
@@ -15,9 +16,12 @@ const TYPE_META: Record<EducationalContentType, { label: string; icon: typeof Pl
 };
 
 export function LearnPage() {
-  const { items, loading } = useEducationalContent();
+  const { items: allItems, loading } = useEducationalContent();
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('All');
+
+  const tips = useMemo(() => allItems.filter((i) => i.content_type === 'tip'), [allItems]);
+  const items = useMemo(() => allItems.filter((i) => i.content_type !== 'tip'), [allItems]);
 
   const categories = useMemo(() => {
     const used = Array.from(new Set(items.map((i) => i.category).filter(Boolean)));
@@ -66,6 +70,16 @@ export function LearnPage() {
             </div>
           </Card>
         </Link>
+      )}
+
+      {/* Quick tips */}
+      {tips.length > 0 && (
+        <section className="animate-fade-in">
+          <h2 className="text-xl font-bold mb-4">Quick tips</h2>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {tips.map((tip) => <TipCard key={tip.id} tip={tip} />)}
+          </div>
+        </section>
       )}
 
       {/* Search + filters */}
