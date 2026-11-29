@@ -1,0 +1,98 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Archivo:wght@500;600;700;800&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    color-scheme: light;
+  }
+  body {
+    @apply bg-white text-ink-950 font-sans antialiased;
+    background-image: radial-gradient(1100px 600px at 85% -15%, rgba(255, 87, 87, 0.05), transparent 55%),
+      radial-gradient(800px 600px at -10% 110%, rgba(23, 24, 28, 0.03), transparent 60%);
+    background-attachment: fixed;
+    min-height: 100vh;
+    overflow-x: hidden;
+    max-width: 100vw;
+  }
+  #root {
+    max-width: 100%;
+    overflow-x: clip;
+  }
+  /* iOS Safari auto-zooms when focusing inputs rendered below 16px.
+     Keep form controls at 16px on touch devices; desktop keeps the 14px scale. */
+  @media (pointer: coarse) {
+    input.input, select.input, textarea.input {
+      font-size: 16px;
+    }
+  }
+  h1, h2, h3, h4 {
+    @apply font-display tracking-tight text-ink-950;
+    line-height: 1.15;
+  }
+  ::selection {
+    @apply bg-incendo-500/20 text-ink-950;
+  }
+  *:focus-visible {
+    @apply outline-none ring-2 ring-incendo-500/70 ring-offset-2 ring-offset-white rounded-md;
+  }
+}
+
+@layer components {
+  .card {
+    @apply rounded-2xl border border-ink-200 bg-white shadow-card;
+  }
+  .card-hover {
+    @apply transition-all duration-300 hover:border-incendo-300 hover:shadow-glow hover:-translate-y-0.5;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+  .btn-primary {
+    @apply btn bg-incendo-500 text-white hover:bg-incendo-600 active:bg-incendo-700 shadow-[0_8px_24px_-12px_rgba(255,87,87,0.6)];
+  }
+  .btn-secondary {
+    @apply btn border border-ink-200 bg-white text-ink-950 hover:bg-ink-50 hover:border-ink-300;
+  }
+  .btn-ghost {
+    @apply btn text-ink-800 hover:text-ink-950 hover:bg-ink-100;
+  }
+  .input {
+    @apply w-full rounded-xl border border-ink-200 bg-white px-4 py-2.5 text-sm text-ink-950 placeholder-ink-500 transition-colors focus:border-incendo-500/60 focus:bg-white;
+  }
+  .label {
+    @apply block text-xs font-medium uppercase tracking-wider text-ink-800 mb-1.5;
+  }
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium;
+  }
+  .divider {
+    @apply h-px w-full bg-ink-200;
+  }
+  .surface-page {
+    @apply min-h-screen px-4 sm:px-6 lg:px-8 py-6 sm:py-10 max-w-6xl mx-auto;
+  }
+  .surface-section {
+    @apply bg-ink-50 border-y border-ink-200;
+  }
+  .skeleton {
+    @apply relative overflow-hidden bg-ink-100 rounded-xl;
+  }
+  .skeleton::after {
+    @apply absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-ink-200/60 to-transparent;
+    content: '';
+    animation: shimmer 1.6s infinite;
+  }
+}
+
+@layer utilities {
+  .scrollbar-thin::-webkit-scrollbar { width: 8px; height: 8px; }
+  .scrollbar-thin::-webkit-scrollbar-track { background: transparent; }
+  .scrollbar-thin::-webkit-scrollbar-thumb { @apply bg-ink-300 rounded-full; }
+  .scrollbar-thin::-webkit-scrollbar-thumb:hover { @apply bg-ink-400; }
+  .text-balance { text-wrap: balance; }
+  .no-tap-highlight { -webkit-tap-highlight-color: transparent; }
+}
