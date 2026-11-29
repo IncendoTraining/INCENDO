@@ -4,8 +4,8 @@
   "description": "Free training advice, expert tips and structured training plans for everyone — from beginners to elite athletes.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#ffffff",
+  "background_color": "#1a1a1a",
+  "theme_color": "#1a1a1a",
   "icons": [
     {
       "src": "/assets/images/icon-512.png",
