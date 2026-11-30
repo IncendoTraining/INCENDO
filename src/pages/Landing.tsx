@@ -71,13 +71,15 @@ export function LandingPage() {
               />
             </div>
             <div className="mt-6">
-              <p className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold uppercase tracking-[0.18em] text-incendo-600">
-                <span className="h-px w-6 bg-incendo-500" aria-hidden /> Swim. Bike. Run.
-              </p>
-              <h1 className="mt-2 text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-ink-950 leading-[1.05]">
-                Train smarter.<br />
-                <span className="text-incendo-600">Race stronger.</span>
-              </h1>
+              <div className="text-center">
+                <p className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold uppercase tracking-[0.18em] text-incendo-600">
+                  <span className="h-px w-6 bg-incendo-500" aria-hidden /> Swim. Bike. Run. <span className="h-px w-6 bg-incendo-500" aria-hidden />
+                </p>
+                <h1 className="mt-2 text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-ink-950 leading-[1.05]">
+                  Train smarter.<br />
+                  <span className="text-incendo-600">Race stronger.</span>
+                </h1>
+              </div>
               <div className="mt-5 flex gap-3">
                 <Link to="/signup" className="btn-primary">Join Free <ArrowRight className="h-4 w-4" /></Link>
                 <Link to="/login" className="btn-secondary">Log In</Link>
