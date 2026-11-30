@@ -1,8 +1,11 @@
+import type { ReactNode } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
-import { AuthProvider } from '@/lib/auth';
+import { AuthProvider, useAuth } from '@/lib/auth';
 import { AppLayout } from '@/components/AppLayout';
+import { PublicLayout } from '@/components/PublicLayout';
 import { RequireAuth, RequireAdmin } from '@/components/guards';
 import { ScrollManager } from '@/components/ScrollManager';
+import { Spinner } from '@/components/ui';
 import { InstallProvider } from '@/lib/installApp';
 import { LandingPage } from '@/pages/Landing';
 import { ResetPasswordPage } from '@/pages/ResetPassword';
@@ -21,6 +24,22 @@ import { VideoMessagePage } from '@/pages/VideoMessage';
 import { AccountPage } from '@/pages/Account';
 import { AdminPage } from '@/pages/Admin';
 import { NotFoundPage } from '@/pages/NotFound';
+
+// Learn is free to browse without an account. A signed-in member still gets
+// their normal app chrome (nav, account menu); a logged-out visitor gets the
+// lightweight public header instead, since the member nav would otherwise
+// send them straight to sign-up on almost every click.
+function LearnLayout({ children }: { children: ReactNode }) {
+  const { session, loading } = useAuth();
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <Spinner className="h-16" />
+      </div>
+    );
+  }
+  return session ? <AppLayout>{children}</AppLayout> : <PublicLayout>{children}</PublicLayout>;
+}
 
 export default function App() {
   return (
@@ -42,17 +61,17 @@ export default function App() {
           <Route
             path="/learn"
             element={
-              <RequireAuth>
-                <AppLayout><LearnPage /></AppLayout>
-              </RequireAuth>
+              <LearnLayout>
+                <LearnPage />
+              </LearnLayout>
             }
           />
           <Route
             path="/learn/:contentId"
             element={
-              <RequireAuth>
-                <AppLayout><LearnDetailPage /></AppLayout>
-              </RequireAuth>
+              <LearnLayout>
+                <LearnDetailPage />
+              </LearnLayout>
             }
           />
           <Route

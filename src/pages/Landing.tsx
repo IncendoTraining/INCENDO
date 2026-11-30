@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import {
   Mail, Lock, User, ArrowRight, Flame, GraduationCap, Timer,
   Dumbbell, MessageCircleQuestion, CheckCircle2, CalendarDays, LogIn, ChevronDown, Video,
@@ -14,7 +14,7 @@ import { supabase } from '@/lib/supabase';
 type Mode = 'signup' | 'forgot';
 
 const FEATURES = [
-  { icon: GraduationCap, title: 'Free training advice', text: 'Short, practical videos from Henri on swim, bike, run and racing.', tag: 'Free' },
+  { icon: GraduationCap, title: 'Free training advice', text: 'Short, practical videos from Henri on swim, bike, run and racing.', tag: 'Free', to: '/learn' },
   { icon: Timer, title: 'Structured training plans', text: 'Week-by-week programmes from beginner starter blocks to 70.3.' },
   { icon: Dumbbell, title: 'Your personal training area', text: 'Track every week and session, and pick up right where you left off.' },
   { icon: MessageCircleQuestion, title: 'Ask Henri', text: 'Send Henri your training questions and get expert answers by email.' },
@@ -214,20 +214,29 @@ export function LandingPage() {
             <div className="animate-fade-in">
               <p className="text-xs uppercase tracking-[0.2em] font-bold text-incendo-600 mb-4">What's inside</p>
               <div className="space-y-3 max-w-lg">
-                {FEATURES.map((f) => (
-                  <div key={f.title} className="group flex items-start gap-4 rounded-2xl border border-ink-200 bg-white px-4 py-3.5 transition-all duration-300 hover:border-incendo-300 hover:shadow-card hover:-translate-y-0.5">
-                    <span className="h-10 w-10 rounded-xl bg-incendo-500/10 text-incendo-600 flex items-center justify-center shrink-0 transition-colors duration-300 group-hover:bg-incendo-500 group-hover:text-white">
-                      <f.icon className="h-5 w-5" />
-                    </span>
-                    <span className="min-w-0">
-                      <span className="flex items-center gap-2 text-sm font-semibold text-ink-950">
-                        {f.title}
-                        {f.tag && <span className="rounded-full bg-success-500/10 px-2 py-0.5 text-[11px] font-semibold text-success-700">{f.tag}</span>}
+                {FEATURES.map((f) => {
+                  const content = (
+                    <>
+                      <span className="h-10 w-10 rounded-xl bg-incendo-500/10 text-incendo-600 flex items-center justify-center shrink-0 transition-colors duration-300 group-hover:bg-incendo-500 group-hover:text-white">
+                        <f.icon className="h-5 w-5" />
                       </span>
-                      <span className="block text-sm text-ink-700 leading-relaxed">{f.text}</span>
-                    </span>
-                  </div>
-                ))}
+                      <span className="min-w-0">
+                        <span className="flex items-center gap-2 text-sm font-semibold text-ink-950">
+                          {f.title}
+                          {f.tag && <span className="rounded-full bg-success-500/10 px-2 py-0.5 text-[11px] font-semibold text-success-700">{f.tag}</span>}
+                        </span>
+                        <span className="block text-sm text-ink-700 leading-relaxed">{f.text}</span>
+                        {f.to && <span className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-incendo-600">Browse for free <ArrowRight className="h-3 w-3" /></span>}
+                      </span>
+                    </>
+                  );
+                  const className = 'group flex items-start gap-4 rounded-2xl border border-ink-200 bg-white px-4 py-3.5 transition-all duration-300 hover:border-incendo-300 hover:shadow-card hover:-translate-y-0.5';
+                  return f.to ? (
+                    <Link key={f.title} to={f.to} className={className}>{content}</Link>
+                  ) : (
+                    <div key={f.title} className={className}>{content}</div>
+                  );
+                })}
               </div>
             </div>
 
