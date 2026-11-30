@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, PlayCircle, Lightbulb, FileText, CalendarDays } from 'lucide-react';
 import { Card, Spinner, EmptyState, Badge, ErrorBanner } from '@/components/ui';
 import { supabase } from '@/lib/supabase';
+import { useDocumentMeta } from '@/lib/hooks';
 import { Thumb } from './Learn';
 import { youtubeId, type EducationalContent } from '@/lib/learn';
 
@@ -30,6 +31,11 @@ export function LearnDetailPage() {
       });
     return () => { active = false; };
   }, [contentId]);
+
+  useDocumentMeta(
+    item ? `${item.title} | INCENDO Training` : 'INCENDO Training',
+    item?.description ?? undefined,
+  );
 
   if (loading) {
     return <div className="surface-page"><Spinner className="h-32" /></div>;

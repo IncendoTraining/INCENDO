@@ -1,8 +1,30 @@
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useRef } from 'react';
 import { supabase } from './supabase';
 import { useAuth } from './auth';
 import type { Product, Entitlement, TrainingSession, TrainingWeek, WorkoutCompletion, PlanActivation } from './types';
 import { isExpired, isLivePlan } from './plans';
+
+// Sets the tab title and meta description for the lifetime of the calling page, restoring
+// the site-wide defaults from index.html on unmount. The app has no router-wide SEO/head
+// library, so individual content pages (e.g. a Learn article) call this directly rather than
+// leaving every page stuck with the same homepage title and description in search results.
+export function useDocumentMeta(title: string, description?: string) {
+  const defaults = useRef<{ title: string; description: string | null } | null>(null);
+
+  useEffect(() => {
+    const metaEl = document.querySelector('meta[name="description"]');
+    if (!defaults.current) {
+      defaults.current = { title: document.title, description: metaEl?.getAttribute('content') ?? null };
+    }
+    document.title = title;
+    if (description && metaEl) metaEl.setAttribute('content', description);
+    return () => {
+      if (!defaults.current) return;
+      document.title = defaults.current.title;
+      if (defaults.current.description !== null) metaEl?.setAttribute('content', defaults.current.description);
+    };
+  }, [title, description]);
+}
 
 // Every page that shows session completion (the dashboard's "today" card, a plan's week
 // list, etc.) calls useCompletions() independently, each with its own local state. Without
