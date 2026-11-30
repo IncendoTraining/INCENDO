@@ -73,7 +73,7 @@ export function PlanDetailPage() {
     ['guide', guideOnly ? 'Full Plan' : 'Training Guide'],
   ] as [Tab, string][]).filter(([id]) => (id !== 'weeks' || !guideOnly) && (id !== 'guidance' || hasGuidance));
 
-  const goSignUp = () => navigate('/', { state: { from: location.pathname } });
+  const goSignUp = () => navigate('/signup', { state: { from: location.pathname } });
 
   const start = async () => {
     if (!user) { goSignUp(); return; }

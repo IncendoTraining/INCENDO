@@ -93,7 +93,7 @@ export function AskHenriPage() {
     if (!user) {
       // Logged-out visitor: never call the sign-in-required RPC. Send them to create a
       // free account instead (their first question is free), landing back here after.
-      navigate('/', { state: { from: '/ask-henri' } });
+      navigate('/signup', { state: { from: '/ask-henri' } });
       return;
     }
     if (!name.trim() || !email.trim() || !subject.trim() || !message.trim()) {

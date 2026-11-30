@@ -6,7 +6,7 @@ import {
 import { Card, Spinner, EmptyState, PageHeader, Badge } from '@/components/ui';
 import { TipCarousel } from '@/components/TipCarousel';
 import { useEducationalContent } from '@/lib/learnHooks';
-import { youtubeId, type EducationalContentType } from '@/lib/learn';
+import { youtubeId, type EducationalContentType, type EducationalContent } from '@/lib/learn';
 import { classNames } from '@/lib/format';
 
 const TYPE_META: Record<EducationalContentType, { label: string; icon: typeof PlayCircle; badge: 'flame' | 'default' | 'success' }> = {
@@ -22,6 +22,8 @@ export function LearnPage() {
 
   const tips = useMemo(() => allItems.filter((i) => i.content_type === 'tip'), [allItems]);
   const items = useMemo(() => allItems.filter((i) => i.content_type !== 'tip'), [allItems]);
+  const videos = useMemo(() => items.filter((i) => i.content_type === 'video'), [items]);
+  const articles = useMemo(() => items.filter((i) => i.content_type === 'article'), [items]);
 
   const [tipCategory, setTipCategory] = useState('All');
 
@@ -40,14 +42,15 @@ export function LearnPage() {
     return ['All', ...used.sort((a, b) => a.localeCompare(b))];
   }, [items]);
 
-  const filtered = useMemo(() => {
+  const matches = (i: (typeof items)[number]) => {
     const q = query.trim().toLowerCase();
-    return items.filter((i) => {
-      if (category !== 'All' && i.category !== category) return false;
-      if (q && !(`${i.title} ${i.description ?? ''}`.toLowerCase().includes(q))) return false;
-      return true;
-    });
-  }, [items, query, category]);
+    if (category !== 'All' && i.category !== category) return false;
+    if (q && !(`${i.title} ${i.description ?? ''}`.toLowerCase().includes(q))) return false;
+    return true;
+  };
+  const filteredVideos = useMemo(() => videos.filter(matches), [videos, query, category]);
+  const filteredArticles = useMemo(() => articles.filter(matches), [articles, query, category]);
+  const filtered = useMemo(() => items.filter(matches), [items, query, category]);
 
   const featured = items.find((i) => i.featured);
 
@@ -146,7 +149,7 @@ export function LearnPage() {
         )}
       </Card>
 
-      {/* Grid */}
+      {/* Videos + Articles */}
       {filtered.length === 0 ? (
         <EmptyState
           title="No matching content"
@@ -156,29 +159,48 @@ export function LearnPage() {
           icon={<GraduationCap className="h-7 w-7" />}
         />
       ) : (
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {filtered.map((item) => {
-            const meta = TYPE_META[item.content_type];
-            return (
-              <Link key={item.id} to={`/learn/${item.id}`} className="block">
-                <Card hover className="overflow-hidden h-full flex flex-col">
-                  <Thumb item={item} className="h-36 w-full" />
-                  <div className="p-4 flex flex-col flex-1">
-                    <div className="flex items-center gap-2">
-                      <Badge variant={meta.badge}><meta.icon className="h-3 w-3" /> {meta.label}</Badge>
-                      <span className="text-[11px] text-ink-600 truncate">{item.category}</span>
-                    </div>
-                    <h3 className="font-semibold mt-2">{item.title}</h3>
-                    {item.description && (
-                      <p className="mt-1 text-sm text-ink-800 line-clamp-2 flex-1">{item.description}</p>
-                    )}
-                  </div>
-                </Card>
-              </Link>
-            );
-          })}
-        </div>
+        <>
+          {filteredVideos.length > 0 && (
+            <section className="animate-fade-in">
+              <h2 className="text-xl font-bold mb-4">Videos</h2>
+              <ContentGrid items={filteredVideos} />
+            </section>
+          )}
+          {filteredArticles.length > 0 && (
+            <section className="animate-fade-in">
+              <h2 className="text-xl font-bold mb-4">Articles</h2>
+              <ContentGrid items={filteredArticles} />
+            </section>
+          )}
+        </>
       )}
+    </div>
+  );
+}
+
+function ContentGrid({ items }: { items: EducationalContent[] }) {
+  return (
+    <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      {items.map((item) => {
+        const meta = TYPE_META[item.content_type];
+        return (
+          <Link key={item.id} to={`/learn/${item.id}`} className="block">
+            <Card hover className="overflow-hidden h-full flex flex-col">
+              <Thumb item={item} className="h-36 w-full" />
+              <div className="p-4 flex flex-col flex-1">
+                <div className="flex items-center gap-2">
+                  <Badge variant={meta.badge}><meta.icon className="h-3 w-3" /> {meta.label}</Badge>
+                  <span className="text-[11px] text-ink-600 truncate">{item.category}</span>
+                </div>
+                <h3 className="font-semibold mt-2">{item.title}</h3>
+                {item.description && (
+                  <p className="mt-1 text-sm text-ink-800 line-clamp-2 flex-1">{item.description}</p>
+                )}
+              </div>
+            </Card>
+          </Link>
+        );
+      })}
     </div>
   );
 }

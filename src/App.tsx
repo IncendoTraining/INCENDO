@@ -8,6 +8,7 @@ import { ScrollManager } from '@/components/ScrollManager';
 import { Spinner } from '@/components/ui';
 import { InstallProvider } from '@/lib/installApp';
 import { LandingPage } from '@/pages/Landing';
+import { SignUpPage } from '@/pages/SignUp';
 import { ResetPasswordPage } from '@/pages/ResetPassword';
 import { DashboardPage } from '@/pages/Dashboard';
 import { LearnPage } from '@/pages/Learn';
@@ -50,6 +51,7 @@ export default function App() {
         <ScrollManager />
         <Routes>
           <Route path="/" element={<LandingPage />} />
+          <Route path="/signup" element={<SignUpPage />} />
           <Route path="/reset-password" element={<ResetPasswordPage />} />
           <Route
             path="/dashboard"

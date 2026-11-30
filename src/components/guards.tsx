@@ -15,7 +15,7 @@ export function RequireAuth({ children }: { children: ReactNode }) {
     );
   }
   if (!session) {
-    return <Navigate to="/" state={{ from: location.pathname }} replace />;
+    return <Navigate to="/signup" state={{ from: location.pathname }} replace />;
   }
   return <>{children}</>;
 }
@@ -31,7 +31,7 @@ export function RequireAdmin({ children }: { children: ReactNode }) {
       </div>
     );
   }
-  if (!session) return <Navigate to="/" state={{ from: location.pathname }} replace />;
+  if (!session) return <Navigate to="/signup" state={{ from: location.pathname }} replace />;
   if (!isAdmin) return <Navigate to="/dashboard" replace />;
   return <>{children}</>;
 }

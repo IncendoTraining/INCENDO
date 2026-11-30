@@ -45,8 +45,8 @@ export function PublicLayout({ children }: { children: ReactNode }) {
           </nav>
 
           <div className="flex items-center gap-2 shrink-0">
-            <Link to="/" state={{ from: location.pathname }} className="btn-ghost text-sm">Log In</Link>
-            <Link to="/" state={{ from: location.pathname }} className="btn-primary text-sm">Join Free</Link>
+            <Link to="/signup" state={{ from: location.pathname }} className="btn-ghost text-sm">Log In</Link>
+            <Link to="/signup" state={{ from: location.pathname }} className="btn-primary text-sm">Join Free</Link>
           </div>
         </div>
 
