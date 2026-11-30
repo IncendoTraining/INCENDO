@@ -35,7 +35,10 @@ export function PlanDetailPage() {
   // Plans delivered only as a PDF have no in-app sessions, so the full plan replaces the weeks list.
   const guideOnly = unlocked && progress.totalSessions === 0 && !!product?.pdf_storage_path;
   const defaultTab: Tab = guideOnly ? 'guide' : 'weeks';
-  const tab: Tab = tabParam === 'guide' || tabParam === 'guidance' || (tabParam === 'weeks' && !guideOnly) ? tabParam : defaultTab;
+  const tab: Tab =
+    (tabParam === 'guide' && unlocked) || tabParam === 'guidance' || (tabParam === 'weeks' && !guideOnly)
+      ? tabParam
+      : defaultTab;
   const setTab = (t: Tab) => setParams(t === defaultTab ? {} : { tab: t }, { replace: true });
   const [busy, setBusy] = useState(false);
   const [code, setCode] = useState('');
@@ -71,7 +74,9 @@ export function PlanDetailPage() {
     ['weeks', 'Weeks'],
     ['guidance', 'Guidance'],
     ['guide', guideOnly ? 'Full Plan' : 'Training Guide'],
-  ] as [Tab, string][]).filter(([id]) => (id !== 'weeks' || !guideOnly) && (id !== 'guidance' || hasGuidance));
+  ] as [Tab, string][]).filter(
+    ([id]) => (id !== 'weeks' || !guideOnly) && (id !== 'guidance' || hasGuidance) && (id !== 'guide' || unlocked)
+  );
 
   const goSignUp = () => navigate('/signup', { state: { from: location.pathname } });
 
@@ -317,7 +322,14 @@ export function PlanDetailPage() {
                     : 'The complete programme guide. Read it here any time.'}
                 </p>
               </div>
-              {product.pdf_storage_path ? (
+              {!unlocked ? (
+                <EmptyState
+                  title="Create a free account to read this"
+                  description="The full training guide is for members only. Sign up free to unlock it."
+                  icon={<FileText className="h-7 w-7" />}
+                  action={<button onClick={goSignUp} className="btn-primary">Create Free Account</button>}
+                />
+              ) : product.pdf_storage_path ? (
                 <PdfGuideViewer productId={product.id} pdfPath={product.pdf_storage_path} compact />
               ) : (
                 <EmptyState title="Guide coming soon" description="The training guide for this programme hasn't been added yet." icon={<FileText className="h-7 w-7" />} />
