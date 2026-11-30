@@ -1,15 +1,16 @@
 import { useEffect, useState } from 'react';
-import { AlertCircle, CheckCircle2, ChevronLeft, ChevronRight, CreditCard, Expand, ListChecks, Loader2, Lock, ShieldCheck, Users, X } from 'lucide-react';
+import { AlertCircle, CheckCircle2, ChevronLeft, ChevronRight, CreditCard, Expand, ListChecks, Loader2, Lock, ShieldCheck, UserPlus, Users, X } from 'lucide-react';
 import type { Product } from '@/lib/types';
 import { priceLabel, purchaseUrl } from '@/lib/plans';
 import { startCheckout, type PaymentReturnState } from '@/lib/payments';
 import { Card } from '@/components/ui';
 
-export function PurchasePanel({ product, onOwned }: { product: Product; onOwned: () => void }) {
+export function PurchasePanel({ product, onOwned, onSignUpRequired }: { product: Product; onOwned: () => void; onSignUpRequired?: () => void }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
   const buy = async () => {
+    if (onSignUpRequired) { onSignUpRequired(); return; }
     setBusy(true);
     setError('');
     const r = await startCheckout(product.id);
@@ -31,7 +32,11 @@ export function PurchasePanel({ product, onOwned }: { product: Product; onOwned:
         </div>
         <div className="flex flex-col items-stretch sm:items-end gap-2 shrink-0">
           <button onClick={buy} disabled={busy} className="btn-primary px-6 py-3 text-base disabled:opacity-80">
-            {busy ? 'Opening secure checkout…' : <>PURCHASE THIS PLAN <CreditCard className="h-4 w-4" /></>}
+            {busy
+              ? 'Opening secure checkout…'
+              : onSignUpRequired
+                ? <>CREATE FREE ACCOUNT TO PURCHASE <UserPlus className="h-4 w-4" /></>
+                : <>PURCHASE THIS PLAN <CreditCard className="h-4 w-4" /></>}
           </button>
           <span className="flex items-center justify-center sm:justify-end gap-1.5 text-xs text-white/60">
             <Lock className="h-3 w-3" /> Secure payment by Yoco

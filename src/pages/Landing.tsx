@@ -13,11 +13,14 @@ import { supabase } from '@/lib/supabase';
 
 type Mode = 'signup' | 'forgot';
 
+// `tag` marks what's already open to browse today, with no account. Everything else here
+// still needs the free account to use (tracking progress, sending a question, activating a
+// plan) — the account card below makes that distinction explicit, not just this list.
 const FEATURES = [
-  { icon: GraduationCap, title: 'Free training advice', text: 'Short, practical videos from Henri on swim, bike, run and racing.', tag: 'Free', to: '/learn' },
-  { icon: Timer, title: 'Structured training plans', text: 'Week-by-week programmes from beginner starter blocks to 70.3.' },
+  { icon: GraduationCap, title: 'Free training advice', text: 'Short, practical videos and articles from Henri on swim, bike, run and racing.', tag: 'Browse free', to: '/learn' },
+  { icon: Timer, title: 'Structured training plans', text: 'Week-by-week programmes from beginner starter blocks to 70.3. Browse the library free; sign up to start one.', tag: 'Browse free', to: '/plans' },
+  { icon: MessageCircleQuestion, title: 'Ask Henri', text: 'Send Henri your training questions and get expert answers by email. Your first question is free.', tag: 'Browse free', to: '/ask-henri' },
   { icon: Dumbbell, title: 'Your personal training area', text: 'Track every week and session, and pick up right where you left off.' },
-  { icon: MessageCircleQuestion, title: 'Ask Henri', text: 'Send Henri your training questions and get expert answers by email.' },
   { icon: Video, title: 'Personal video messages', text: 'Race-day motivation or a birthday surprise, recorded by Henri.' },
 ];
 
@@ -148,9 +151,14 @@ export function LandingPage() {
     <div className="min-h-screen flex flex-col">
       <div className="bg-incendo-radial">
         <header className="px-4 sm:px-6 lg:px-8 py-5">
-          <div className="max-w-6xl mx-auto flex items-center justify-between">
-            <Logo className="h-10 w-auto" />
-            <button onClick={openLogin} className="btn-ghost text-sm">
+          <div className="max-w-6xl mx-auto flex items-center justify-between gap-4">
+            <Logo className="h-10 w-auto shrink-0" />
+            <nav className="hidden sm:flex items-center gap-1">
+              <Link to="/learn" className="rounded-lg px-3 py-2 text-sm font-medium text-ink-800 hover:text-ink-950 hover:bg-white/60 transition-colors">Learn</Link>
+              <Link to="/plans" className="rounded-lg px-3 py-2 text-sm font-medium text-ink-800 hover:text-ink-950 hover:bg-white/60 transition-colors">Training Plans</Link>
+              <Link to="/ask-henri" className="rounded-lg px-3 py-2 text-sm font-medium text-ink-800 hover:text-ink-950 hover:bg-white/60 transition-colors">Ask Henri</Link>
+            </nav>
+            <button onClick={openLogin} className="btn-ghost text-sm shrink-0">
               Log in
             </button>
           </div>
@@ -242,6 +250,16 @@ export function LandingPage() {
 
             {/* Auth card */}
             <div id="auth-card" className="animate-fade-in scroll-mt-6">
+              {mode === 'signup' && (
+                <div className="mb-4 rounded-2xl border border-incendo-200 bg-incendo-50/60 px-4 py-3.5">
+                  <p className="text-sm font-semibold text-ink-950">A free account gets you:</p>
+                  <ul className="mt-2 space-y-1.5 text-sm text-ink-800">
+                    <li className="flex items-start gap-2"><CheckCircle2 className="h-4 w-4 mt-0.5 text-incendo-600 shrink-0" /> Your own training area to track every week and session</li>
+                    <li className="flex items-start gap-2"><CheckCircle2 className="h-4 w-4 mt-0.5 text-incendo-600 shrink-0" /> The free starter plan, ready to activate instantly</li>
+                    <li className="flex items-start gap-2"><CheckCircle2 className="h-4 w-4 mt-0.5 text-incendo-600 shrink-0" /> One free question to Ask Henri</li>
+                  </ul>
+                </div>
+              )}
               <Card className="p-6 sm:p-8">
                 {mode === 'signup' && (
                   <SignUpForm
@@ -296,34 +314,36 @@ export function LandingPage() {
                 <p className="text-xs uppercase tracking-[0.2em] font-bold text-incendo-600">Training plans</p>
                 <h2 className="mt-2 text-2xl sm:text-3xl font-bold text-ink-950">Find the plan for you</h2>
                 <p className="mt-2 text-sm text-ink-800 max-w-md mx-auto">
-                  Create your free account to start a programme, or unlock a full plan securely inside the app.
+                  Browse every plan free, no account needed. Sign up to start the free plan or unlock a paid one.
                 </p>
               </div>
               <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
                 {products.map((p) => {
                   const free = isFreePlan(p) || p.price_cents <= 0;
                   return (
-                    <Card key={p.id} className="group p-6 flex flex-col transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-incendo-300">
-                      <div className="flex items-start justify-between mb-4">
-                        <div className="h-11 w-11 rounded-xl bg-incendo-500/10 flex items-center justify-center transition-colors duration-300 group-hover:bg-incendo-500">
-                          <Flame className="h-5 w-5 text-incendo-600 transition-colors duration-300 group-hover:text-white" />
+                    <Link key={p.id} to={`/plans/${p.id}`}>
+                      <Card className="group p-6 flex flex-col h-full transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-incendo-300">
+                        <div className="flex items-start justify-between mb-4">
+                          <div className="h-11 w-11 rounded-xl bg-incendo-500/10 flex items-center justify-center transition-colors duration-300 group-hover:bg-incendo-500">
+                            <Flame className="h-5 w-5 text-incendo-600 transition-colors duration-300 group-hover:text-white" />
+                          </div>
+                          <span className={free
+                            ? 'rounded-full bg-incendo-500 px-2.5 py-1 text-xs font-bold text-white'
+                            : 'rounded-full bg-ink-950 px-2.5 py-1 text-xs font-bold text-white tabular-nums'}>
+                            {free ? 'FREE' : priceLabel(p)}
+                          </span>
                         </div>
-                        <span className={free
-                          ? 'rounded-full bg-incendo-500 px-2.5 py-1 text-xs font-bold text-white'
-                          : 'rounded-full bg-ink-950 px-2.5 py-1 text-xs font-bold text-white tabular-nums'}>
-                          {free ? 'FREE' : priceLabel(p)}
+                        <h3 className="font-semibold text-ink-950 text-lg">{p.name}</h3>
+                        {p.description && <p className="mt-1 text-sm text-ink-800 flex-1 line-clamp-4">{p.description}</p>}
+                        <div className="mt-3 flex items-center gap-3 text-xs text-ink-600">
+                          <span className="flex items-center gap-1.5"><CalendarDays className="h-3.5 w-3.5" /> {p.duration_weeks} weeks</span>
+                          {p.pdf_storage_path && <span className="flex items-center gap-1.5"><CheckCircle2 className="h-3.5 w-3.5 text-success-600" /> Training guide</span>}
+                        </div>
+                        <span className="btn-secondary mt-5 w-full text-sm justify-center">
+                          View plan <ArrowRight className="h-4 w-4" />
                         </span>
-                      </div>
-                      <h3 className="font-semibold text-ink-950 text-lg">{p.name}</h3>
-                      {p.description && <p className="mt-1 text-sm text-ink-800 flex-1 line-clamp-4">{p.description}</p>}
-                      <div className="mt-3 flex items-center gap-3 text-xs text-ink-600">
-                        <span className="flex items-center gap-1.5"><CalendarDays className="h-3.5 w-3.5" /> {p.duration_weeks} weeks</span>
-                        {p.pdf_storage_path && <span className="flex items-center gap-1.5"><CheckCircle2 className="h-3.5 w-3.5 text-success-600" /> Training guide</span>}
-                      </div>
-                      <button type="button" onClick={openSignup} className={`${free ? 'btn-primary' : 'btn-secondary'} mt-5 w-full text-sm`}>
-                        {free ? 'Join Free and Start' : 'Join to Unlock'} <ArrowRight className="h-4 w-4" />
-                      </button>
-                    </Card>
+                      </Card>
+                    </Link>
                   );
                 })}
               </div>
@@ -347,8 +367,7 @@ function SignUpForm({ firstName, setFirstName, lastName, setLastName, email, set
     <div>
       <h2 className="text-2xl font-bold text-ink-950">Create your free account</h2>
       <p className="mt-2 text-sm text-ink-800">
-        Create a free account to access the training library and explore the platform. Already
-        purchased a plan? You can redeem your code after signing up.
+        Takes less than a minute. Already purchased a plan? You can redeem your code after signing up.
       </p>
       <p className="mt-3 flex items-center gap-1.5 text-xs font-semibold text-success-700">
         <CheckCircle2 className="h-3.5 w-3.5 shrink-0" /> Includes a free 4-week Beginner Triathlon plan

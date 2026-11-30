@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { Link, useParams, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useParams, useNavigate, useSearchParams, useLocation } from 'react-router-dom';
 import {
   ArrowLeft, ArrowRight, BookOpen, CalendarDays, CheckCircle2, ChevronRight, Clock, FileText,
   Flag, Gauge, KeyRound, LogOut, PlayCircle, Sparkles, Trophy,
 } from 'lucide-react';
+import { useAuth } from '@/lib/auth';
 import { useProduct, useEntitlements, useRedeemPlan } from '@/lib/hooks';
 import { usePlanProgress } from '@/lib/planProgress';
 import { canAccessPlan, isExpired, isFreePlan, priceLabel } from '@/lib/plans';
@@ -21,6 +22,8 @@ type Tab = 'weeks' | 'guide' | 'guidance';
 export function PlanDetailPage() {
   const { productId } = useParams<{ productId: string }>();
   const navigate = useNavigate();
+  const location = useLocation();
+  const { user } = useAuth();
   const { product, loading } = useProduct(productId ?? null);
   const { entitlements, loading: entLoading, reload: reloadEntitlements } = useEntitlements();
   const unlocked = !!product && canAccessPlan(product, entitlements);
@@ -70,7 +73,10 @@ export function PlanDetailPage() {
     ['guide', guideOnly ? 'Full Plan' : 'Training Guide'],
   ] as [Tab, string][]).filter(([id]) => (id !== 'weeks' || !guideOnly) && (id !== 'guidance' || hasGuidance));
 
+  const goSignUp = () => navigate('/', { state: { from: location.pathname } });
+
   const start = async () => {
+    if (!user) { goSignUp(); return; }
     setBusy(true);
     setError('');
     const r = await progress.activate(product.id);
@@ -90,6 +96,7 @@ export function PlanDetailPage() {
 
   const handleRedeem = async () => {
     setError('');
+    if (!user) { goSignUp(); return; }
     if (!code.trim()) { setError('Enter your access code.'); return; }
     setBusy(true);
     const r = await redeem(code, product.id);
@@ -148,6 +155,14 @@ export function PlanDetailPage() {
               </div>
             )}
 
+            {!unlocked && !user && isFreePlan(product) && (
+              <div className="mt-6">
+                <button onClick={goSignUp} className="btn-primary">
+                  Create Free Account to Start <ArrowRight className="h-4 w-4" />
+                </button>
+              </div>
+            )}
+
             {unlocked && (
               <div className="mt-6 flex flex-col sm:flex-row gap-3">
                 {guideOnly ? (
@@ -188,7 +203,7 @@ export function PlanDetailPage() {
             </div>
           </Card>
         )}
-        {!isFreePlan(product) && <PurchasePanel product={product} onOwned={reloadEntitlements} />}
+        {!isFreePlan(product) && <PurchasePanel product={product} onOwned={reloadEntitlements} onSignUpRequired={user ? undefined : goSignUp} />}
         <PlanHighlights product={product} />
         <PlanPreviewGallery images={product.preview_images} />
         <Card className="p-6 sm:p-8">
