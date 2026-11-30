@@ -78,7 +78,9 @@ export function SignUpPage() {
       </header>
 
       <main className="flex-1 px-4 sm:px-6 lg:px-8 pb-16">
-        <div className="max-w-md mx-auto pt-4">
+        <WhatsInside className="max-w-xl mx-auto pt-4 animate-fade-in" />
+
+        <div className="max-w-md mx-auto mt-12 lg:mt-16">
           <Card className="p-6 sm:p-10 animate-fade-in">
             <h2 className="text-3xl font-bold text-ink-950">Create your free account</h2>
             <p className="mt-2 text-sm text-ink-800">
@@ -133,8 +135,6 @@ export function SignUpPage() {
             </Link>
           </div>
         </div>
-
-        <WhatsInside className="max-w-xl mx-auto mt-12 lg:mt-16 animate-fade-in" />
       </main>
     </div>
   );
