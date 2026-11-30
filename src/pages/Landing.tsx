@@ -1,7 +1,6 @@
 import { useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight, Flame, GraduationCap, Timer, Dumbbell, MessageCircleQuestion, Video, CalendarDays, CheckCircle2, Mail } from 'lucide-react';
-import { Logo } from '@/components/Logo';
 import { Card } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { useProducts } from '@/lib/hooks';
@@ -48,8 +47,7 @@ export function LandingPage() {
     <div className="min-h-screen flex flex-col">
       <div className="bg-incendo-radial">
         <header className="px-4 sm:px-6 lg:px-8 py-5">
-          <div className="max-w-6xl mx-auto flex items-center justify-between gap-4">
-            <Logo className="h-10 w-auto shrink-0" />
+          <div className="max-w-6xl mx-auto flex items-center justify-end gap-4">
             <nav className="hidden sm:flex items-center gap-1">
               <Link to="/learn" className="rounded-lg px-3 py-2 text-sm font-medium text-ink-800 hover:text-ink-950 hover:bg-white/60 transition-colors">Learn</Link>
               <Link to="/plans" className="rounded-lg px-3 py-2 text-sm font-medium text-ink-800 hover:text-ink-950 hover:bg-white/60 transition-colors">Training Plans</Link>
@@ -75,6 +73,13 @@ export function LandingPage() {
               />
               <div className="absolute inset-0 bg-gradient-to-r from-ink-950/85 via-ink-950/45 to-transparent" />
               <div className="absolute inset-0 bg-gradient-to-t from-ink-950/60 via-transparent to-transparent sm:hidden" />
+              <img
+                src="/assets/images/incendo-logo-white.webp"
+                alt="INCENDO Training"
+                width={3089}
+                height={1033}
+                className="absolute top-4 left-4 sm:top-6 sm:left-6 h-7 sm:h-9 w-auto"
+              />
               <div className="absolute inset-0 flex items-end sm:items-center">
                 <div className="px-6 sm:px-10 lg:px-12 pb-7 sm:pb-0 max-w-2xl">
                   <p className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold uppercase tracking-[0.18em] text-incendo-300 [text-shadow:0_1px_8px_rgba(0,0,0,0.4)]">
@@ -119,16 +124,18 @@ export function LandingPage() {
               {FEATURES.map((f) => {
                 const content = (
                   <>
+                    {f.tag && (
+                      <span className="absolute top-3 right-3 rounded-full bg-success-500/10 px-2 py-0.5 text-[11px] font-semibold text-success-700">
+                        {f.tag}
+                      </span>
+                    )}
                     <span className="h-12 w-12 rounded-xl bg-incendo-500/10 text-incendo-600 flex items-center justify-center shrink-0 transition-colors duration-300 group-hover:bg-incendo-500 group-hover:text-white">
                       <f.icon className="h-6 w-6" />
                     </span>
-                    <span className="min-w-0 flex items-center gap-2">
-                      <span className="text-lg sm:text-xl font-bold text-ink-950">{f.title}</span>
-                      {f.tag && <span className="rounded-full bg-success-500/10 px-2 py-0.5 text-[11px] font-semibold text-success-700">{f.tag}</span>}
-                    </span>
+                    <span className="min-w-0 text-lg sm:text-xl font-bold text-ink-950">{f.title}</span>
                   </>
                 );
-                const className = 'group flex items-center gap-4 rounded-2xl border border-ink-200 bg-white px-4 py-4 transition-all duration-300 hover:border-incendo-300 hover:shadow-card hover:-translate-y-0.5';
+                const className = 'group relative flex items-center gap-4 rounded-2xl border border-ink-200 bg-white px-4 py-4 transition-all duration-300 hover:border-incendo-300 hover:shadow-card hover:-translate-y-0.5';
                 return f.to ? (
                   <Link key={f.title} to={f.to} className={className}>{content}</Link>
                 ) : (
