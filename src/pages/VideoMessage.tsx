@@ -1,34 +1,27 @@
-import { useSearchParams } from 'react-router-dom';
-import { CheckCircle2, Clock, Mail, Timer, Video } from 'lucide-react';
-import { Badge, Card, ErrorBanner } from '@/components/ui';
+import { Link, useSearchParams } from 'react-router-dom';
+import { Mail, Timer, Video } from 'lucide-react';
+import { Badge, Card } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { usePaymentReturn } from '@/lib/payments';
 import { PaymentStatusBanner } from '@/components/PlanSales';
 import { VideoRequestForm } from '@/components/VideoRequestForm';
-import { formatDay, occasionLabel, useMyVideoRequests, VIDEO_PRICE_LABEL, type VideoRequest } from '@/lib/videoMessages';
+import { useMyVideoRequests, VIDEO_PRICE_LABEL } from '@/lib/videoMessages';
 
 const PURCHASE_MESSAGES = {
-  paid: { tone: 'success' as const, title: 'Payment received. Henri has your request.', text: 'Your personal video will be emailed to you within 7 days. You can track it below.' },
-  pending: { tone: 'warning' as const, title: 'Payment is still being confirmed', text: 'Your request will appear below as soon as Yoco confirms the payment. Refresh this page in a minute. If it does not appear, email info@incendocoaching.com.' },
+  paid: { tone: 'success' as const, title: 'Payment received. Henri has your request.', text: 'Your personal video will be ready within 7 days. You can track it from your account.' },
+  pending: { tone: 'warning' as const, title: 'Payment is still being confirmed', text: 'Your request will appear in your account as soon as Yoco confirms the payment. Refresh this page in a minute. If it does not appear, email info@incendocoaching.com.' },
 };
 
 const PERKS = [
   { icon: Video, title: 'Up to 2 minutes', text: 'Personally recorded by Henri, just for you.' },
-  { icon: Timer, title: 'Within 7 days', text: 'Delivered to your inbox within a week of ordering.' },
-  { icon: Mail, title: 'Sent by email', text: 'Easy to save, share or play on race morning.' },
+  { icon: Timer, title: 'Within 7 days', text: 'Ready to download within a week of ordering.' },
+  { icon: Mail, title: 'Yours to keep', text: 'Download it straight to your phone from your account.' },
 ];
-
-const STATUS: Record<Exclude<VideoRequest['status'], 'pending_payment'>, { label: string; variant: 'default' | 'flame' | 'success' | 'warning' | 'error' }> = {
-  paid: { label: 'Received', variant: 'warning' },
-  in_progress: { label: 'Recording', variant: 'flame' },
-  delivered: { label: 'Delivered', variant: 'success' },
-  cancelled: { label: 'Cancelled', variant: 'default' },
-};
 
 export function VideoMessagePage() {
   const { user } = useAuth();
   const [params, setParams] = useSearchParams();
-  const { items, error, reload } = useMyVideoRequests(user?.id);
+  const { items, reload } = useMyVideoRequests(user?.id);
   const { state: paymentState, dismiss: dismissPayment } = usePaymentReturn(params.get('payment'), params.get('order'), reload);
 
   return (
@@ -60,31 +53,11 @@ export function VideoMessagePage() {
       <PaymentStatusBanner state={paymentState} onDismiss={() => { dismissPayment(); setParams({}, { replace: true }); }} messages={PURCHASE_MESSAGES} />
 
       {items.length > 0 && (
-        <section className="space-y-3" aria-labelledby="my-videos">
-          <h2 id="my-videos" className="text-xs font-bold uppercase tracking-[0.2em] text-incendo-600">Your video requests</h2>
-          {items.map((r) => {
-            const s = r.status === 'pending_payment' ? null : STATUS[r.status];
-            return (
-              <Card key={r.id} className="p-4 flex items-start gap-4">
-                <div className="h-10 w-10 rounded-xl bg-ink-100 text-ink-800 flex items-center justify-center shrink-0">
-                  {r.status === 'delivered' ? <CheckCircle2 className="h-5 w-5 text-success-600" /> : <Video className="h-5 w-5" />}
-                </div>
-                <div className="min-w-0 flex-1">
-                  <p className="text-sm font-semibold text-ink-950 truncate">{occasionLabel(r.occasion)} for {r.recipient_name}</p>
-                  <p className="mt-0.5 flex items-center gap-1 text-xs text-ink-700">
-                    <Clock className="h-3.5 w-3.5" />
-                    {r.status === 'delivered' && r.delivered_at
-                      ? `Emailed to ${r.delivery_email} on ${formatDay(r.delivered_at)}`
-                      : r.due_by ? `Arriving by ${formatDay(r.due_by)} at ${r.delivery_email}` : `Will be emailed to ${r.delivery_email}`}
-                  </p>
-                </div>
-                {s && <Badge variant={s.variant}>{s.label}</Badge>}
-              </Card>
-            );
-          })}
-        </section>
+        <Card className="p-4 flex items-center justify-between gap-3 bg-ink-50 border-dashed">
+          <p className="text-sm text-ink-700">Track or download a video you have already ordered from <Link to="/account" className="font-semibold text-incendo-600 hover:underline">your account</Link>.</p>
+          <Badge variant="default">In your account</Badge>
+        </Card>
       )}
-      {error && <ErrorBanner message={error} />}
 
       <Card className="p-6 sm:p-8">
         <h2 className="text-lg font-bold text-ink-950">Request your video</h2>

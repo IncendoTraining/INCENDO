@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { User, Mail, Lock, Save, LogOut, Shield } from 'lucide-react';
+import { User, Mail, Lock, Save, LogOut, Shield, Video, Clock, CheckCircle2, Download } from 'lucide-react';
 import { Card, SectionTitle, Badge, ErrorBanner, Spinner } from '@/components/ui';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/lib/auth';
@@ -8,14 +8,35 @@ import { usePlanActivations } from '@/lib/hooks';
 import { useMyEnquiries } from '@/lib/learnHooks';
 import { InstallAppCard } from '@/components/InstallApp';
 import { ExitPlanModal } from '@/components/ExitPlanModal';
+import { formatDay, getVideoDownloadUrl, occasionLabel, useMyVideoRequests, type VideoRequest } from '@/lib/videoMessages';
 import type { PlanActivation } from '@/lib/types';
+
+const VIDEO_STATUS: Record<Exclude<VideoRequest['status'], 'pending_payment'>, { label: string; variant: 'default' | 'flame' | 'success' | 'warning' | 'error' }> = {
+  paid: { label: 'Received', variant: 'warning' },
+  in_progress: { label: 'Recording', variant: 'flame' },
+  delivered: { label: 'Delivered', variant: 'success' },
+  cancelled: { label: 'Cancelled', variant: 'default' },
+};
 
 export function AccountPage() {
   const { profile, user, refreshProfile, signOut, isAdmin } = useAuth();
   const { activations, exitPlan } = usePlanActivations();
   const [exiting, setExiting] = useState<PlanActivation | null>(null);
   const { enquiries } = useMyEnquiries(user?.id ?? null);
+  const { items: videoRequests, error: videoError } = useMyVideoRequests(user?.id);
+  const [downloadingId, setDownloadingId] = useState<string | null>(null);
+  const [downloadError, setDownloadError] = useState('');
   const navigate = useNavigate();
+
+  const downloadVideo = async (r: VideoRequest) => {
+    if (!r.video_storage_path) return;
+    setDownloadingId(r.id);
+    setDownloadError('');
+    const url = await getVideoDownloadUrl(r.video_storage_path);
+    setDownloadingId(null);
+    if (!url) { setDownloadError('We could not open your video right now. Please try again.'); return; }
+    window.open(url, '_blank');
+  };
 
   const [firstName, setFirstName] = useState(profile?.first_name ?? '');
   const [lastName, setLastName] = useState(profile?.last_name ?? '');
@@ -146,6 +167,44 @@ export function AccountPage() {
           </div>
         )}
       </div>
+
+      {videoRequests.length > 0 && (
+        <div>
+          <SectionTitle title="Your video requests" subtitle="Personal videos you have ordered from Henri." />
+          {videoError && <ErrorBanner message={videoError} />}
+          {downloadError && <ErrorBanner message={downloadError} />}
+          <div className="space-y-2">
+            {videoRequests.map((r) => {
+              const s = r.status === 'pending_payment' ? null : VIDEO_STATUS[r.status];
+              return (
+                <Card key={r.id} className="p-4 flex items-center gap-4">
+                  <div className="h-10 w-10 rounded-xl bg-ink-100 text-ink-800 flex items-center justify-center shrink-0">
+                    {r.video_storage_path ? <CheckCircle2 className="h-5 w-5 text-success-600" /> : <Video className="h-5 w-5" />}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-semibold text-ink-950 truncate">{occasionLabel(r.occasion)} for {r.recipient_name}</p>
+                    <p className="mt-0.5 flex items-center gap-1 text-xs text-ink-700">
+                      <Clock className="h-3.5 w-3.5" />
+                      {r.video_storage_path && r.video_uploaded_at
+                        ? `Ready since ${formatDay(r.video_uploaded_at)}`
+                        : r.status === 'delivered' && r.delivered_at
+                        ? `Emailed to ${r.delivery_email} on ${formatDay(r.delivered_at)}`
+                        : r.due_by ? `Expected by ${formatDay(r.due_by)}` : 'Henri is working on it'}
+                    </p>
+                  </div>
+                  {r.video_storage_path ? (
+                    <button onClick={() => downloadVideo(r)} disabled={downloadingId === r.id} className="btn-primary text-sm shrink-0">
+                      {downloadingId === r.id ? <Spinner className="h-4 w-4" /> : <Download className="h-4 w-4" />} Download
+                    </button>
+                  ) : (
+                    s && <Badge variant={s.variant}>{s.label}</Badge>
+                  )}
+                </Card>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       <Card className="p-5">
         <h3 className="text-sm font-semibold text-ink-900 mb-3">Your training plans</h3>
