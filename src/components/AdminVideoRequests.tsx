@@ -60,7 +60,12 @@ export function VideoRequestsTab() {
     const ext = file.name.split('.').pop()?.toLowerCase() || 'mp4';
     const path = `${r.id}/video-${Date.now()}.${ext}`;
     const { error: upErr } = await supabase.storage.from('client-videos').upload(path, file, { upsert: true, contentType: file.type || 'video/mp4' });
-    if (upErr) { setUploadError('The video could not be uploaded. Please check the file and try again.'); setUploadingId(null); return; }
+    if (upErr) {
+      console.error('Video upload failed:', upErr);
+      setUploadError(`The video could not be uploaded: ${upErr.message}`);
+      setUploadingId(null);
+      return;
+    }
     const { error: dbErr } = await supabase
       .from('video_requests')
       .update({ video_storage_path: path, status: 'delivered', delivered_at: new Date().toISOString() })
