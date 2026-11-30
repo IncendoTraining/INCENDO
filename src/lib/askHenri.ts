@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { supabase } from './supabase';
 import type { QuestionPack } from './payments';
+import type { AskHenriEnquiry } from './learn';
 
 export const MAX_QUESTION_CHARS = 500;
 
@@ -56,4 +57,42 @@ export async function submitQuestion(input: { name: string; email: string; subje
   }
   if (typeof data !== 'string') return { ok: false, noCredits: false, message: 'We could not send your question. Please try again.' };
   return { ok: true, id: data };
+}
+
+export function useMyQuestions(userId: string | undefined) {
+  const [questions, setQuestions] = useState<AskHenriEnquiry[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  const reload = useCallback(async () => {
+    if (!userId) { setQuestions([]); setLoading(false); return; }
+    setLoading(true);
+    const { data, error } = await supabase
+      .from('ask_henri_enquiries')
+      .select('*')
+      .eq('user_id', userId)
+      .order('created_at', { ascending: false });
+    if (!error && data) setQuestions(data as AskHenriEnquiry[]);
+    setLoading(false);
+  }, [userId]);
+
+  useEffect(() => { reload(); }, [reload]);
+
+  return { questions, loading, reload };
+}
+
+// Marks an answer as seen the first time the member opens it. Safe to call repeatedly —
+// only ever sets answer_seen_at, which the enquiries_mark_answer_seen RLS policy (and its
+// enforcing trigger) is the only thing a non-admin member may change on their own row.
+export async function markAnswerSeen(enquiryId: string): Promise<void> {
+  await supabase
+    .from('ask_henri_enquiries')
+    .update({ answer_seen_at: new Date().toISOString() })
+    .eq('id', enquiryId)
+    .is('answer_seen_at', null);
+}
+
+// True when the member has at least one answered question they have not yet opened —
+// drives the badge on the Ask Henri nav icon.
+export function hasUnseenAnswer(questions: AskHenriEnquiry[]): boolean {
+  return questions.some((q) => q.answer && !q.answer_seen_at);
 }

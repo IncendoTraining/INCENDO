@@ -25,6 +25,9 @@ export interface AskHenriEnquiry {
   category: string;
   message: string;
   status: EnquiryStatus;
+  answer: string | null;
+  answered_at: string | null;
+  answer_seen_at: string | null;
   created_at: string;
 }
 

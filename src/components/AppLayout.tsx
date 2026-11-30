@@ -13,6 +13,7 @@ import {
 import { Logo } from './Logo';
 import { useAuth } from '@/lib/auth';
 import { classNames } from '@/lib/format';
+import { useMyQuestions, hasUnseenAnswer } from '@/lib/askHenri';
 
 const NAV = [
   { to: '/dashboard', label: 'Home', icon: Home },
@@ -23,10 +24,12 @@ const NAV = [
 ];
 
 export function AppLayout({ children }: { children: ReactNode }) {
-  const { profile, signOut, isAdmin } = useAuth();
+  const { user, profile, signOut, isAdmin } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
+  const { questions: myQuestions } = useMyQuestions(user?.id);
+  const hasNewAnswer = hasUnseenAnswer(myQuestions);
 
   const isActive = (to: string) =>
     location.pathname === to || location.pathname.startsWith(to + '/');
@@ -52,13 +55,18 @@ export function AppLayout({ children }: { children: ReactNode }) {
                 key={item.to}
                 to={item.to}
                 className={classNames(
-                  'flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
+                  'relative flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
                   isActive(item.to)
                     ? 'text-incendo-600 bg-incendo-50'
                     : 'text-ink-800 hover:text-ink-950 hover:bg-ink-100'
                 )}
               >
-                <item.icon className="h-4 w-4" />
+                <span className="relative">
+                  <item.icon className="h-4 w-4" />
+                  {item.to === '/ask-henri' && hasNewAnswer && (
+                    <span className="absolute -top-1 -right-1 h-2 w-2 rounded-full bg-incendo-500" aria-label="New answer from Henri" />
+                  )}
+                </span>
                 {item.label}
               </Link>
             ))}
@@ -162,7 +170,12 @@ export function AppLayout({ children }: { children: ReactNode }) {
                   active ? 'text-incendo-600' : 'text-ink-700 hover:text-ink-950'
                 )}
               >
-                <item.icon className={classNames('h-5 w-5', active && 'stroke-[2.4]')} />
+                <span className="relative">
+                  <item.icon className={classNames('h-5 w-5', active && 'stroke-[2.4]')} />
+                  {item.to === '/ask-henri' && hasNewAnswer && (
+                    <span className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-incendo-500" aria-label="New answer from Henri" />
+                  )}
+                </span>
                 <span className="text-center">{item.label}</span>
               </Link>
             );

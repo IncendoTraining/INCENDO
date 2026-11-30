@@ -841,6 +841,9 @@ function EnquiriesTab() {
   const [filter, setFilter] = useState<'all' | EnquiryStatus>('all');
   const [open, setOpen] = useState<AskHenriEnquiry | null>(null);
   const [busy, setBusy] = useState(false);
+  const [replyDraft, setReplyDraft] = useState('');
+  const [replyError, setReplyError] = useState('');
+  const [replySaved, setReplySaved] = useState(false);
 
   const setStatus = async (id: string, status: EnquiryStatus) => {
     setBusy(true);
@@ -848,6 +851,33 @@ function EnquiriesTab() {
     setBusy(false);
     setOpen((o) => (o && o.id === id ? { ...o, status } : o));
     reload();
+  };
+
+  const saveAnswer = async (id: string) => {
+    const answer = replyDraft.trim();
+    if (!answer) return;
+    setBusy(true);
+    setReplyError('');
+    const { error } = await supabase
+      .from('ask_henri_enquiries')
+      .update({ answer, status: 'answered' })
+      .eq('id', id);
+    setBusy(false);
+    if (error) {
+      setReplyError('Could not save your answer. Please try again.');
+      return;
+    }
+    setReplySaved(true);
+    setOpen((o) => (o && o.id === id ? { ...o, answer, status: 'answered' } : o));
+    reload();
+  };
+
+  const openEnquiry = (e: AskHenriEnquiry) => {
+    const next = open?.id === e.id ? null : e;
+    setOpen(next);
+    setReplyDraft(next?.answer ?? '');
+    setReplyError('');
+    setReplySaved(false);
   };
 
   if (loading) return <Spinner className="h-32" />;
@@ -885,13 +915,14 @@ function EnquiriesTab() {
         <div className="space-y-2">
           {visible.map((e) => (
             <Card key={e.id} className="p-4">
-              <button className="w-full text-left" onClick={() => setOpen(open?.id === e.id ? null : e)}>
+              <button className="w-full text-left" onClick={() => openEnquiry(e)}>
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <p className="text-sm font-semibold text-ink-950 truncate">{e.subject}</p>
                       <Badge variant={e.status === 'new' ? 'flame' : e.status === 'answered' ? 'success' : 'default'}>{e.status}</Badge>
                       <Badge variant="default">{e.category}</Badge>
+                      {e.answer && <Badge variant="success">Answered in-app</Badge>}
                     </div>
                     <p className="text-xs text-ink-600 mt-1">{e.name} · {e.email} · {new Date(e.created_at).toLocaleString()}</p>
                   </div>
@@ -901,15 +932,38 @@ function EnquiriesTab() {
               {open?.id === e.id && (
                 <div className="border-t border-ink-200 mt-3 pt-3 space-y-3">
                   <p className="text-sm text-ink-900 whitespace-pre-wrap">{e.message}</p>
-                  <div className="flex flex-wrap gap-2">
+
+                  <div>
+                    <label className="text-xs font-semibold uppercase tracking-wider text-ink-700" htmlFor={`answer-${e.id}`}>
+                      Your answer (shown to {e.name} on the Ask Henri page)
+                    </label>
+                    <textarea
+                      id={`answer-${e.id}`}
+                      value={replyDraft}
+                      onChange={(ev) => { setReplyDraft(ev.target.value); setReplySaved(false); }}
+                      rows={4}
+                      className="mt-1 w-full rounded-xl border border-ink-200 p-3 text-sm text-ink-950 focus:outline-none focus:ring-2 focus:ring-incendo-400"
+                      placeholder="Write your reply here. The member will see this in-app as soon as you save it."
+                    />
+                    <div className="mt-2 flex flex-wrap items-center gap-2">
+                      <button
+                        onClick={() => saveAnswer(e.id)}
+                        disabled={busy || !replyDraft.trim()}
+                        className="btn-primary text-sm"
+                      >
+                        {e.answer ? 'Update answer' : 'Save answer'}
+                      </button>
+                      {replySaved && <span className="text-xs text-success-700 font-semibold">Saved — {e.name} will see this now.</span>}
+                      {replyError && <span className="text-xs text-error-600">{replyError}</span>}
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap gap-2 pt-1 border-t border-ink-100">
                     <a href={`mailto:${encodeURIComponent(e.email)}?subject=${encodeURIComponent('Re: ' + e.subject)}`} className="btn-secondary text-sm">
-                      Reply by email
+                      Reply by email instead
                     </a>
-                    {e.status !== 'answered' && (
-                      <button onClick={() => setStatus(e.id, 'answered')} disabled={busy} className="btn-secondary text-sm">Mark answered</button>
-                    )}
                     {e.status !== 'resolved' && (
-                      <button onClick={() => setStatus(e.id, 'resolved')} disabled={busy} className="btn-primary text-sm">Mark resolved</button>
+                      <button onClick={() => setStatus(e.id, 'resolved')} disabled={busy} className="btn-ghost text-sm">Mark resolved</button>
                     )}
                     {e.status === 'resolved' && (
                       <button onClick={() => setStatus(e.id, 'new')} disabled={busy} className="btn-ghost text-sm">Reopen</button>
