@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { Mail, Lock, User, ArrowRight, CheckCircle2, ArrowLeft } from 'lucide-react';
+import { Mail, Lock, User, ArrowRight, ArrowLeft } from 'lucide-react';
 import { Logo } from '@/components/Logo';
 import { Card, ErrorBanner, Spinner } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
@@ -76,33 +76,20 @@ export function SignUpPage() {
         </div>
       </header>
 
-      <main className="flex-1 px-4 sm:px-6 lg:px-8 pb-16">
-        <div className="max-w-md mx-auto">
-          <div className="mb-4 rounded-2xl border border-incendo-200 bg-incendo-50/60 px-4 py-3.5 animate-fade-in">
-            <p className="text-sm font-semibold text-ink-950">A free account gets you:</p>
-            <ul className="mt-2 space-y-1.5 text-sm text-ink-800">
-              <li className="flex items-start gap-2"><CheckCircle2 className="h-4 w-4 mt-0.5 text-incendo-600 shrink-0" /> Your own training area to track every week and session</li>
-              <li className="flex items-start gap-2"><CheckCircle2 className="h-4 w-4 mt-0.5 text-incendo-600 shrink-0" /> The free starter plan, ready to activate instantly</li>
-              <li className="flex items-start gap-2"><CheckCircle2 className="h-4 w-4 mt-0.5 text-incendo-600 shrink-0" /> One free question to Ask Henri</li>
-              <li className="flex items-start gap-2"><CheckCircle2 className="h-4 w-4 mt-0.5 text-incendo-600 shrink-0" /> Add INCENDO to your home screen for quick access</li>
-            </ul>
-          </div>
-
-          <Card className="p-6 sm:p-8 animate-fade-in">
-            <h2 className="text-2xl font-bold text-ink-950">Create your free account</h2>
+      <main className="flex-1 flex items-center px-4 sm:px-6 lg:px-8 pb-16">
+        <div className="max-w-md mx-auto w-full">
+          <Card className="p-6 sm:p-10 animate-fade-in">
+            <h2 className="text-3xl font-bold text-ink-950">Create your free account</h2>
             <p className="mt-2 text-sm text-ink-800">
-              Takes less than a minute.
+              Takes less than a minute, and includes a free 4-week training plan.
             </p>
-            <p className="mt-3 flex items-center gap-1.5 text-xs font-semibold text-success-700">
-              <CheckCircle2 className="h-3.5 w-3.5 shrink-0" /> Includes a free 4-week Beginner Triathlon plan
-            </p>
-            <form className="mt-6 space-y-4" onSubmit={(e) => { e.preventDefault(); handleSignUp(); }}>
+            <form className="mt-8 space-y-5" onSubmit={(e) => { e.preventDefault(); handleSignUp(); }}>
               <div className="grid sm:grid-cols-2 gap-3">
                 <div>
                   <label className="label" htmlFor="fn">First name</label>
                   <div className="relative">
                     <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-600" />
-                    <input id="fn" name="firstName" autoComplete="given-name" className="input pl-9" value={firstName} onChange={(e) => setFirstName(e.target.value)} placeholder="Alex" />
+                    <input id="fn" name="firstName" autoComplete="given-name" className="input pl-9" value={firstName} onChange={(e) => setFirstName(e.target.value)} placeholder="Alex" autoFocus />
                   </div>
                 </div>
                 <div>
@@ -132,19 +119,17 @@ export function SignUpPage() {
                 </div>
               </div>
               {error && <ErrorBanner message={error} />}
-              <button type="submit" className="btn-primary w-full" disabled={busy}>
+              <button type="submit" className="btn-primary w-full text-base py-3" disabled={busy}>
                 {busy ? <Spinner className="h-5" /> : <>Create free account <ArrowRight className="h-4 w-4" /></>}
               </button>
             </form>
           </Card>
 
-          <div className="mt-4 text-center animate-fade-in">
-            <p className="text-sm text-ink-800">
-              Already a member?{' '}
-              <Link to="/login" state={{ from }} className="font-semibold text-incendo-600 hover:text-incendo-700">
-                Log in
-              </Link>
-            </p>
+          <div className="mt-5 rounded-2xl border border-ink-200 bg-white px-5 py-4 text-center animate-fade-in">
+            <p className="text-sm text-ink-800">Already a member?</p>
+            <Link to="/login" state={{ from }} className="mt-2 inline-flex items-center gap-1.5 text-sm font-semibold text-incendo-600 hover:text-incendo-700">
+              Log in <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
           </div>
         </div>
       </main>
