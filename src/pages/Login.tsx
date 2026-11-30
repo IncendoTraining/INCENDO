@@ -25,6 +25,12 @@ export function LoginPage() {
 
   const from = (location.state as { from?: string } | null)?.from;
 
+  // Always open this page at the top, however far down the previous page someone scrolled
+  // before clicking "Log In".
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
+  }, []);
+
   useEffect(() => {
     if (!loading && session) {
       navigate(profile?.role === 'admin' && !from ? '/admin' : from ?? '/dashboard', { replace: true });
