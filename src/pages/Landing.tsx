@@ -1,22 +1,11 @@
 import { useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, Flame, GraduationCap, Timer, Dumbbell, MessageCircleQuestion, Video, CalendarDays, CheckCircle2, Mail } from 'lucide-react';
+import { ArrowRight, Flame, CalendarDays, CheckCircle2, Mail } from 'lucide-react';
 import { Card } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { useProducts } from '@/lib/hooks';
 import { isFreePlan, priceLabel } from '@/lib/plans';
 import type { Product } from '@/lib/types';
-
-// `tag` marks what's already open to browse today, with no account. Everything else here
-// still needs the free account to use (tracking progress, sending a question, activating a
-// plan) — the /signup page spells that distinction out explicitly.
-const FEATURES = [
-  { icon: GraduationCap, title: 'Free training advice', tag: 'Browse free', to: '/learn' },
-  { icon: Timer, title: 'Structured training plans', tag: 'Browse free', to: '/plans' },
-  { icon: MessageCircleQuestion, title: 'Ask Henri', tag: 'Browse free', to: '/ask-henri' },
-  { icon: Dumbbell, title: 'Your personal training area' },
-  { icon: Video, title: 'Personal video messages' },
-];
 
 // Teaser deliberately shows these three, in this order, rather than whichever three
 // happened to be created first: the free starter, the Foundations 12-week plan, and
@@ -80,79 +69,25 @@ export function LandingPage() {
                 height={1033}
                 className="absolute top-4 left-4 sm:top-6 sm:left-6 h-16 sm:h-20 lg:h-24 w-auto"
               />
-              <div className="absolute inset-0 flex items-end sm:items-center">
-                <div className="px-6 sm:px-10 lg:px-12 pb-7 sm:pb-0 max-w-2xl">
-                  <p className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold uppercase tracking-[0.18em] text-incendo-300 [text-shadow:0_1px_8px_rgba(0,0,0,0.4)]">
-                    <span className="h-px w-6 bg-incendo-400" aria-hidden /> Swim. Bike. Run.
-                  </p>
-                  <h1 className="mt-3 text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-[1.05] [text-shadow:0_2px_12px_rgba(0,0,0,0.4)]">
-                    Train smarter.<br />
-                    <span className="text-incendo-400">Race stronger.</span>
-                  </h1>
-                  <p className="mt-3 hidden sm:block text-base text-white/85 max-w-md leading-relaxed [text-shadow:0_1px_8px_rgba(0,0,0,0.4)]">
-                    From your first sprint to your first 70.3, with coaching from an Olympic medallist.
-                  </p>
-                  <div className="mt-5 hidden sm:flex gap-3">
-                    <Link to="/signup" className="btn-primary">
-                      Join Free <ArrowRight className="h-4 w-4" />
-                    </Link>
-                    <Link to="/login" className="inline-flex items-center gap-2 rounded-xl border border-white/40 bg-white/10 px-5 py-2.5 text-sm font-semibold text-white backdrop-blur transition-colors hover:bg-white/20">
-                      Log In
-                    </Link>
-                  </div>
-                </div>
-              </div>
             </div>
             <div className="mt-6">
-              <p className="text-base sm:text-lg text-ink-800 leading-relaxed max-w-xl">
-                Expert advice, structured plans and direct access to Henri. Everything you need to
-                learn, train and race with confidence, whatever level you are starting from.
-              </p>
-              <div className="mt-5 flex sm:hidden gap-3">
+              <div className="flex gap-3">
                 <Link to="/signup" className="btn-primary">Join Free <ArrowRight className="h-4 w-4" /></Link>
                 <Link to="/login" className="btn-secondary">Log In</Link>
               </div>
+              <p className="mt-5 text-base sm:text-lg text-ink-800 leading-relaxed max-w-xl">
+                Train smarter. Race stronger. Expert advice, structured plans and direct access to
+                Henri — everything you need to learn, train and race with confidence, whatever level
+                you are starting from.
+              </p>
             </div>
           </div>
         </section>
 
         <main className="flex-1 px-4 sm:px-6 lg:px-8 pb-16">
-          {/* What's inside */}
-          <div className="max-w-6xl mx-auto pt-12 lg:pt-16">
-            <p className="text-xs uppercase tracking-[0.2em] font-bold text-incendo-600 mb-4">What's inside</p>
-            <div className="grid sm:grid-cols-2 gap-3">
-              {FEATURES.map((f) => {
-                const content = (
-                  <>
-                    {f.tag && (
-                      <span className="absolute top-3 right-3 rounded-full bg-success-500/10 px-2 py-0.5 text-[11px] font-semibold text-success-700">
-                        {f.tag}
-                      </span>
-                    )}
-                    <span className="h-12 w-12 rounded-xl bg-incendo-500/10 text-incendo-600 flex items-center justify-center shrink-0 transition-colors duration-300 group-hover:bg-incendo-500 group-hover:text-white">
-                      <f.icon className="h-6 w-6" />
-                    </span>
-                    <span className="min-w-0 text-lg sm:text-xl font-bold text-ink-950">{f.title}</span>
-                  </>
-                );
-                const className = 'group relative flex items-center gap-4 rounded-2xl border border-ink-200 bg-white px-4 py-4 transition-all duration-300 hover:border-incendo-300 hover:shadow-card hover:-translate-y-0.5';
-                return f.to ? (
-                  <Link key={f.title} to={f.to} className={className}>{content}</Link>
-                ) : (
-                  <div key={f.title} className={className}>{content}</div>
-                );
-              })}
-            </div>
-            <div className="mt-6 text-center">
-              <Link to="/signup" className="btn-primary">
-                Create your free account <ArrowRight className="h-4 w-4" />
-              </Link>
-            </div>
-          </div>
-
           {/* Available plans */}
           {products.length > 0 && (
-            <div className="max-w-6xl mx-auto mt-16 lg:mt-20">
+            <div className="max-w-6xl mx-auto mt-12 lg:mt-16">
               <div className="text-center mb-8">
                 <p className="text-xs uppercase tracking-[0.2em] font-bold text-incendo-600">Training plans</p>
                 <h2 className="mt-2 text-2xl sm:text-3xl font-bold text-ink-950">Find the plan for you</h2>

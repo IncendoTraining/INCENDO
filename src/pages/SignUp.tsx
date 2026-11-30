@@ -3,6 +3,7 @@ import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { Mail, Lock, User, ArrowRight, ArrowLeft } from 'lucide-react';
 import { Logo } from '@/components/Logo';
 import { Card, ErrorBanner, Spinner } from '@/components/ui';
+import { WhatsInside } from '@/components/WhatsInside';
 import { useAuth } from '@/lib/auth';
 import { supabase } from '@/lib/supabase';
 
@@ -76,8 +77,8 @@ export function SignUpPage() {
         </div>
       </header>
 
-      <main className="flex-1 flex items-center px-4 sm:px-6 lg:px-8 pb-16">
-        <div className="max-w-md mx-auto w-full">
+      <main className="flex-1 px-4 sm:px-6 lg:px-8 pb-16">
+        <div className="max-w-md mx-auto pt-4">
           <Card className="p-6 sm:p-10 animate-fade-in">
             <h2 className="text-3xl font-bold text-ink-950">Create your free account</h2>
             <p className="mt-2 text-sm text-ink-800">
@@ -132,6 +133,8 @@ export function SignUpPage() {
             </Link>
           </div>
         </div>
+
+        <WhatsInside className="max-w-xl mx-auto mt-12 lg:mt-16 animate-fade-in" />
       </main>
     </div>
   );
