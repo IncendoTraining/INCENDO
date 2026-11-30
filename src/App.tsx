@@ -146,9 +146,9 @@ export default function App() {
           <Route
             path="/video-message"
             element={
-              <RequireAuth>
-                <AppLayout><VideoMessagePage /></AppLayout>
-              </RequireAuth>
+              <LearnLayout>
+                <VideoMessagePage />
+              </LearnLayout>
             }
           />
           <Route

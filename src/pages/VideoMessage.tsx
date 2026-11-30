@@ -7,9 +7,11 @@ import { PaymentStatusBanner } from '@/components/PlanSales';
 import { VideoRequestForm } from '@/components/VideoRequestForm';
 import { useMyVideoRequests, VIDEO_PRICE_LABEL } from '@/lib/videoMessages';
 
+// Members additionally get to track the request from their account; a guest's only path to
+// the finished video is the email they gave, so the wording here stays account-agnostic.
 const PURCHASE_MESSAGES = {
-  paid: { tone: 'success' as const, title: 'Payment received. Henri has your request.', text: 'Your personal video will be emailed to you within 7 days. You can track it from your account.' },
-  pending: { tone: 'warning' as const, title: 'Payment is still being confirmed', text: 'Your request will appear in your account as soon as Yoco confirms the payment. Refresh this page in a minute. If it does not appear, email info@incendocoaching.com.' },
+  paid: { tone: 'success' as const, title: 'Payment received. Henri has your request.', text: 'Your personal video will be emailed to you within 7 days.' },
+  pending: { tone: 'warning' as const, title: 'Payment is still being confirmed', text: 'This will update as soon as Yoco confirms the payment. Refresh this page in a minute. If it does not update, email info@incendocoaching.com.' },
 };
 
 const PERKS = [

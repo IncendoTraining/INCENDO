@@ -7,13 +7,22 @@ export type CheckoutResult =
   | { kind: 'unavailable' }
   | { kind: 'error'; message: string };
 
-async function callCheckout(payload: Record<string, unknown>): Promise<{ res: Response; body: Record<string, unknown> | null }> {
+// `requireAuth` defaults to true: every checkout action except a guest video request needs a
+// signed-in session, so the generic helper throws early with a clear message rather than letting
+// the server reject it. The video request form is the one caller that passes `requireAuth: false`,
+// since that action works with no session at all (a guest pays and gets the video by email).
+async function callCheckout(
+  payload: Record<string, unknown>,
+  requireAuth = true,
+): Promise<{ res: Response; body: Record<string, unknown> | null }> {
   const { data } = await supabase.auth.getSession();
   const token = data.session?.access_token;
-  if (!token) throw new Error('signed-out');
+  if (!token && requireAuth) throw new Error('signed-out');
+  const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+  if (token) headers.Authorization = `Bearer ${token}`;
   const res = await fetch(`${SUPABASE_URL}/functions/v1/yoco-checkout`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    headers,
     body: JSON.stringify(payload),
   });
   return { res, body: await res.json().catch(() => null) };
@@ -36,17 +45,19 @@ export interface VideoRequestInput {
   deliveryEmail: string;
 }
 
+// A video message can be requested as a guest, so this is the one checkout call that does
+// not require a session — callCheckout is told not to insist on a token.
 export async function startVideoCheckout(video: VideoRequestInput): Promise<CheckoutResult> {
-  return create({ action: 'create_video', video }, 'Please sign in again to request a video.');
+  return create({ action: 'create_video', video }, '', false);
 }
 
 export async function startQuestionCheckout(pack: QuestionPack): Promise<CheckoutResult> {
   return create({ action: 'create_questions', pack }, 'Please sign in again to buy questions.');
 }
 
-async function create(payload: Record<string, unknown>, signedOutMessage: string): Promise<CheckoutResult> {
+async function create(payload: Record<string, unknown>, signedOutMessage: string, requireAuth = true): Promise<CheckoutResult> {
   try {
-    const { res, body } = await callCheckout(payload);
+    const { res, body } = await callCheckout(payload, requireAuth);
     if (res.status === 503) return { kind: 'unavailable' };
     if (body?.alreadyOwned) return { kind: 'owned' };
     if (res.ok && typeof body?.redirectUrl === 'string' && /^https:\/\//.test(body.redirectUrl)) {
@@ -84,7 +95,10 @@ export function usePaymentReturn(payment: string | null, orderId: string | null,
     const check = async () => {
       let status: unknown = null;
       try {
-        const { res, body } = await callCheckout({ action: 'verify', orderId });
+        // Not every order this polls for belongs to a signed-in session (a guest video
+        // order has none at all), and the server resolves ownership either way — so this
+        // never requires a token.
+        const { res, body } = await callCheckout({ action: 'verify', orderId }, false);
         if (res.ok) status = body?.status;
       } catch {
         status = null;

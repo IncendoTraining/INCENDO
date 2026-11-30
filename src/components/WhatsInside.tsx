@@ -4,13 +4,13 @@ import { classNames } from '@/lib/format';
 
 // `tag` marks what's already open to browse today, with no account. Everything else here
 // still needs the free account to use (tracking progress, sending a question, activating a
-// plan).
+// plan). Personal video messages can be bought as a guest too, so it carries the same tag.
 const FEATURES = [
   { icon: GraduationCap, title: 'Free training advice', tag: 'Browse free', to: '/learn' },
   { icon: Timer, title: 'Structured training plans', tag: 'Browse free', to: '/plans' },
   { icon: MessageCircleQuestion, title: 'Ask Henri', tag: 'Browse free', to: '/ask-henri' },
+  { icon: Video, title: 'Personal video messages', tag: 'Browse free', to: '/video-message' },
   { icon: Dumbbell, title: 'Your personal training area' },
-  { icon: Video, title: 'Personal video messages' },
 ];
 
 // Shared "What's inside" feature grid, used on both the landing page and the sign-up page.

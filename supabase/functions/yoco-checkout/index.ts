@@ -6,6 +6,13 @@
 // Prices come from `products` or QUESTION_PACKS; nothing price-related is taken from the request.
 // Actual fulfilment also happens via the yoco-webhook function — "verify" exists so the
 // success-redirect page can resolve the order immediately without waiting on the webhook.
+//
+// "create_video" and its matching "verify" call are the one exception that does NOT require a
+// signed-in session: a personal video message can be bought as a guest, with the finished video
+// emailed to deliveryEmail, same as a member — they just don't get the "download it from your
+// account" bonus (migration 0062), since that needs a user_id to check storage access against.
+// Every other action (create, create_questions, and verify for a plan/question order) still
+// requires Authorization, unchanged.
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2.57.4';
 
 const corsHeaders = {
@@ -78,9 +85,11 @@ Deno.serve(async (req: Request) => {
       { auth: { persistSession: false } },
     );
 
+    // Unlike every other action, a video message can be bought as a guest, so the token is
+    // only resolved to a user here, never required yet — each branch below decides for itself
+    // whether it needs `user` to be non-null.
     const token = (req.headers.get('Authorization') ?? '').replace('Bearer ', '').trim();
-    const { data: { user }, error: authErr } = await supabase.auth.getUser(token);
-    if (authErr || !user) return json({ error: 'Please sign in to continue.' }, 401);
+    const { data: { user } } = token ? await supabase.auth.getUser(token) : { data: { user: null } };
 
     const body = (await req.json()) as {
       action?: 'create' | 'create_questions' | 'create_video' | 'verify'; productId?: string; orderId?: string; pack?: string; video?: VideoInput;
@@ -88,19 +97,25 @@ Deno.serve(async (req: Request) => {
 
     if (body.action === 'verify') {
       if (!body.orderId) return json({ error: 'Order is required.' }, 400);
-      const { data: order, error } = await supabase
+      let query = supabase
         .from('orders')
         .select('id, user_id, product_id, amount_cents, status, provider_checkout_id, questions, video_request_id')
-        .eq('id', body.orderId)
-        .eq('user_id', user.id)
-        .maybeSingle();
+        .eq('id', body.orderId);
+      // A guest has no session at all, so they can only ever verify by the opaque order id
+      // itself (from their own browser URL) — never by user_id, which is null for their order.
+      // A signed-in caller still must own the order, same as before.
+      query = user ? query.eq('user_id', user.id) : query.is('user_id', null);
+      const { data: order, error } = await query.maybeSingle();
       if (error) throw error;
       if (!order || !order.provider_checkout_id) return json({ error: 'Order not found.' }, 404);
       return json({ status: await fulfil(supabase, yocoKey, order) });
     }
 
     if (body.action !== 'create' && body.action !== 'create_questions' && body.action !== 'create_video') return json({ error: 'Unknown action.' }, 400);
-    if (!user.email) return json({ error: 'Your account needs an email address to pay.' }, 400);
+    if (user && !user.email) return json({ error: 'Your account needs an email address to pay.' }, 400);
+    // A fully anonymous caller may only proceed for create_video (guest checkout); every
+    // other action still requires a signed-in user with an email, checked above.
+    if (!user && body.action !== 'create_video') return json({ error: 'Please sign in to continue.' }, 401);
 
     const origin = req.headers.get('Origin') ?? '';
     if (!ORIGIN_RE.test(origin)) return json({ error: 'Invalid request origin.' }, 400);
@@ -110,13 +125,13 @@ Deno.serve(async (req: Request) => {
       if ('error' in cleaned) return json({ error: cleaned.error }, 400);
       const { data: request, error: reqErr } = await supabase
         .from('video_requests')
-        .insert({ ...cleaned.row, user_id: user.id })
+        .insert({ ...cleaned.row, user_id: user?.id ?? null })
         .select('id')
         .maybeSingle();
       if (reqErr || !request) throw reqErr ?? new Error('Video request insert returned no row.');
       const { data: order, error: orderErr } = await supabase
         .from('orders')
-        .insert({ user_id: user.id, product_id: null, video_request_id: request.id, amount_cents: VIDEO_PRICE_CENTS, currency: 'ZAR', provider: 'yoco' })
+        .insert({ user_id: user?.id ?? null, product_id: null, video_request_id: request.id, amount_cents: VIDEO_PRICE_CENTS, currency: 'ZAR', provider: 'yoco' })
         .select('id')
         .maybeSingle();
       if (orderErr || !order) throw orderErr ?? new Error('Order insert returned no row.');
@@ -126,6 +141,7 @@ Deno.serve(async (req: Request) => {
     }
 
     if (body.action === 'create_questions') {
+      if (!user) return json({ error: 'Please sign in to continue.' }, 401);
       if (!body.pack || !Object.hasOwn(QUESTION_PACKS, body.pack)) return json({ error: 'Please choose a question pack.' }, 400);
       const packId = body.pack as PackId;
       const pack = QUESTION_PACKS[packId];
@@ -140,6 +156,7 @@ Deno.serve(async (req: Request) => {
       });
     }
 
+    if (!user) return json({ error: 'Please sign in to continue.' }, 401);
     if (!body.productId) return json({ error: 'Plan is required.' }, 400);
 
     const { data: product, error: prodErr } = await supabase
@@ -209,7 +226,7 @@ async function initialize(
 }
 
 interface OrderRow {
-  id: string; user_id: string; product_id: string | null; amount_cents: number; status: string;
+  id: string; user_id: string | null; product_id: string | null; amount_cents: number; status: string;
   provider_checkout_id: string; questions: number | null; video_request_id: string | null;
 }
 
