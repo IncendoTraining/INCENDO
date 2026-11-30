@@ -78,7 +78,7 @@ export function LandingPage() {
                 alt="INCENDO Training"
                 width={3089}
                 height={1033}
-                className="absolute top-4 left-4 sm:top-6 sm:left-6 h-7 sm:h-9 w-auto"
+                className="absolute top-4 left-4 sm:top-6 sm:left-6 h-12 sm:h-16 lg:h-20 w-auto"
               />
               <div className="absolute inset-0 flex items-end sm:items-center">
                 <div className="px-6 sm:px-10 lg:px-12 pb-7 sm:pb-0 max-w-2xl">
