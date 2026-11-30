@@ -19,10 +19,10 @@ const FEATURES = [
   { icon: Video, title: 'Personal video messages', text: 'Race-day motivation or a birthday surprise, recorded by Henri.' },
 ];
 
-// Teaser shows the free starter plan plus the 18-week Beginner 70.3 plan, in that order,
-// then fills any remaining slots with whatever else is active — deliberately leaving out
-// the 12-week Foundations plan here so the 18-week plan gets the spotlight instead.
-const TEASER_SLUGS = ['beginner-triathlon-4-week-starter', 'beginner-70-3-18-week'];
+// Teaser deliberately shows these three, in this order, rather than whichever three
+// happened to be created first: the free starter, the Foundations 12-week plan, and
+// the Beginner 70.3 18-week plan.
+const TEASER_SLUGS = ['beginner-triathlon-4-week-starter', 'triathlon-foundations-12-week', 'beginner-70-3-18-week'];
 
 function pickTeaserProducts(products: Product[], count: number): Product[] {
   const bySlug = (slug: string) => products.find((p) => p.slug === slug);
