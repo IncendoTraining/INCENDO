@@ -214,7 +214,7 @@ export function AskHenriPage() {
                   <Gift className="h-5 w-5 text-success-700 shrink-0" />
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-semibold text-ink-950">Your first question is free</p>
-                    <p className="text-xs text-ink-700 leading-relaxed">Create a free account to send it. After that, questions are R15 each or 10 for R100, or buy a plan for 5 free questions.</p>
+                    <p className="text-xs text-ink-700 leading-relaxed">Create a free account to send it. After that, questions are R15 each or 10 for R100. Receive 5 free questions when purchasing a plan.</p>
                   </div>
                 </div>
               )}

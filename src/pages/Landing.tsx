@@ -6,6 +6,7 @@ import { Card } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { useProducts } from '@/lib/hooks';
 import { isFreePlan, priceLabel } from '@/lib/plans';
+import type { Product } from '@/lib/types';
 
 // `tag` marks what's already open to browse today, with no account. Everything else here
 // still needs the free account to use (tracking progress, sending a question, activating a
@@ -17,6 +18,18 @@ const FEATURES = [
   { icon: Dumbbell, title: 'Your personal training area', text: 'Track every week and session, and pick up right where you left off.' },
   { icon: Video, title: 'Personal video messages', text: 'Race-day motivation or a birthday surprise, recorded by Henri.' },
 ];
+
+// Teaser shows the free starter plan plus the 18-week Beginner 70.3 plan, in that order,
+// then fills any remaining slots with whatever else is active — deliberately leaving out
+// the 12-week Foundations plan here so the 18-week plan gets the spotlight instead.
+const TEASER_SLUGS = ['beginner-triathlon-4-week-starter', 'beginner-70-3-18-week'];
+
+function pickTeaserProducts(products: Product[], count: number): Product[] {
+  const bySlug = (slug: string) => products.find((p) => p.slug === slug);
+  const picked = TEASER_SLUGS.map(bySlug).filter((p): p is Product => !!p);
+  const rest = products.filter((p) => !picked.includes(p));
+  return [...picked, ...rest].slice(0, count);
+}
 
 // Short, clean pitch page — no forms here. "Join Free" / "Log In" both go to the dedicated
 // /signup page, which is where the actual account creation and login forms live.
@@ -147,7 +160,7 @@ export function LandingPage() {
                 </p>
               </div>
               <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-                {products.slice(0, 3).map((p) => {
+                {pickTeaserProducts(products, 3).map((p) => {
                   const free = isFreePlan(p) || p.price_cents <= 0;
                   return (
                     <Link key={p.id} to={`/plans/${p.id}`}>

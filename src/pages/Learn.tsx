@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import {
   GraduationCap, Search, PlayCircle, FileText, Lightbulb, ChevronRight,
 } from 'lucide-react';
-import { Card, Spinner, EmptyState, PageHeader, Badge } from '@/components/ui';
+import { Card, Spinner, EmptyState, PageHeader, Badge, CategoryFilter } from '@/components/ui';
 import { TipCarousel } from '@/components/TipCarousel';
 import { useEducationalContent } from '@/lib/learnHooks';
 import { youtubeId, type EducationalContentType, type EducationalContent } from '@/lib/learn';
@@ -92,21 +92,8 @@ export function LearnPage() {
         <section className="animate-fade-in">
           <h2 className="text-xl font-bold mb-4">Quick tips</h2>
           {tipCategories.length > 2 && (
-            <div className="flex gap-2 overflow-x-auto scrollbar-thin -mx-1 px-1 mb-4">
-              {tipCategories.map((c) => (
-                <button
-                  key={c}
-                  onClick={() => setTipCategory(c)}
-                  className={classNames(
-                    'chip border whitespace-nowrap transition-colors',
-                    tipCategory === c
-                      ? 'bg-incendo-500 text-white border-incendo-500'
-                      : 'border-ink-200 text-ink-800 hover:bg-ink-50 hover:border-ink-300'
-                  )}
-                >
-                  {c}
-                </button>
-              ))}
+            <div className="mb-4">
+              <CategoryFilter label="Category" value={tipCategory} onChange={setTipCategory} options={tipCategories} />
             </div>
           )}
           {filteredTips.length > 0 ? (
@@ -130,22 +117,7 @@ export function LearnPage() {
           />
         </div>
         {categories.length > 2 && (
-        <div className="flex gap-2 overflow-x-auto scrollbar-thin -mx-1 px-1">
-          {categories.map((c) => (
-            <button
-              key={c}
-              onClick={() => setCategory(c)}
-              className={classNames(
-                'chip border whitespace-nowrap transition-colors',
-                category === c
-                  ? 'bg-incendo-500 text-white border-incendo-500'
-                  : 'border-ink-200 text-ink-800 hover:bg-ink-50 hover:border-ink-300'
-              )}
-            >
-              {c}
-            </button>
-          ))}
-        </div>
+          <CategoryFilter label="Category" value={category} onChange={setCategory} options={categories} />
         )}
       </Card>
 

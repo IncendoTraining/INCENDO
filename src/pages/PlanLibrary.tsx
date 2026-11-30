@@ -2,10 +2,9 @@ import { useMemo, useState } from 'react';
 import { Library } from 'lucide-react';
 import { useEntitlements, usePlanActivations, useProducts } from '@/lib/hooks';
 import { canAccessPlan } from '@/lib/plans';
-import { Spinner, EmptyState, PageHeader } from '@/components/ui';
+import { Spinner, EmptyState, PageHeader, CategoryFilter } from '@/components/ui';
 import { PlanCarousel } from '@/components/PlanCarousel';
 import { PlanFaq } from '@/components/PlanFaq';
-import { classNames } from '@/lib/format';
 
 export function PlanLibraryPage() {
   const { products, loading } = useProducts();
@@ -44,21 +43,8 @@ export function PlanLibraryPage() {
       ) : (
         <section className="animate-fade-in">
           {categories.length > 2 && (
-            <div className="flex gap-2 overflow-x-auto scrollbar-thin -mx-1 px-1 mb-4">
-              {categories.map((c) => (
-                <button
-                  key={c}
-                  onClick={() => setCategory(c)}
-                  className={classNames(
-                    'chip border whitespace-nowrap transition-colors',
-                    category === c
-                      ? 'bg-incendo-500 text-white border-incendo-500'
-                      : 'border-ink-200 text-ink-800 hover:bg-ink-50 hover:border-ink-300'
-                  )}
-                >
-                  {c}
-                </button>
-              ))}
+            <div className="mb-4">
+              <CategoryFilter label="Category" value={category} onChange={setCategory} options={categories} />
             </div>
           )}
           {filtered.length > 0 ? (

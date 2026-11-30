@@ -92,6 +92,27 @@ export function EmptyState({ title, description, icon, action }: EmptyStateProps
   );
 }
 
+interface CategoryFilterProps {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  options: string[];
+  className?: string;
+}
+
+export function CategoryFilter({ label, value, onChange, options, className }: CategoryFilterProps) {
+  return (
+    <select
+      className={classNames('input w-auto max-w-full', className)}
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      aria-label={label}
+    >
+      {options.map((o) => <option key={o} value={o}>{o === 'All' ? `${label}: All` : o}</option>)}
+    </select>
+  );
+}
+
 interface ErrorBannerProps {
   message: string;
   onDismiss?: () => void;

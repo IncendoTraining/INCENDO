@@ -193,7 +193,7 @@ function SignUpForm({ firstName, setFirstName, lastName, setLastName, email, set
     <div>
       <h2 className="text-2xl font-bold text-ink-950">Create your free account</h2>
       <p className="mt-2 text-sm text-ink-800">
-        Takes less than a minute. Already purchased a plan? You can redeem your code after signing up.
+        Takes less than a minute.
       </p>
       <p className="mt-3 flex items-center gap-1.5 text-xs font-semibold text-success-700">
         <CheckCircle2 className="h-3.5 w-3.5 shrink-0" /> Includes a free 4-week Beginner Triathlon plan
