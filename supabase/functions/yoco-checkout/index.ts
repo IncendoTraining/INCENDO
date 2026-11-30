@@ -251,6 +251,15 @@ async function fulfil(supabase: SupabaseClient, key: string, order: OrderRow): P
         { onConflict: 'user_id,product_id' },
       );
     if (entErr) throw entErr;
+
+    // Buying a paid plan also hands the buyer 5 Ask Henri credits, on top of whatever
+    // balance they already have. Mirrors yoco-webhook's same call — grant_plan_purchase_credits
+    // is idempotent (guarded by orders.ask_henri_credits_granted), so it's safe for both the
+    // webhook and this client-polled verify path to call it for the same order. A mail/credit
+    // hiccup here must not undo the plan unlock above, so this is best-effort and logged, not thrown.
+    const { error: creditErr } = await supabase.rpc('grant_plan_purchase_credits', { p_order_id: order.id });
+    if (creditErr) console.error('grant_plan_purchase_credits failed for order', order.id, creditErr);
+
     return 'paid';
   }
   if (checkout.status === 'failed' || checkout.status === 'expired' || checkout.status === 'cancelled') {
