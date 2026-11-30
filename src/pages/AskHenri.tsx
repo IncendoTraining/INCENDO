@@ -1,12 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Send, MessageCircleQuestion, CalendarCheck, CheckCircle2, ExternalLink, X, MessageSquareText, ChevronDown, ChevronUp } from 'lucide-react';
+import { Send, MessageCircleQuestion, CalendarCheck, CheckCircle2, ExternalLink, X } from 'lucide-react';
 import { Card, PageHeader, ErrorBanner, Spinner, Badge } from '@/components/ui';
 import { SUPABASE_URL } from '@/lib/supabase';
 import { useAuth } from '@/lib/auth';
 import { ENQUIRY_CATEGORIES } from '@/lib/learn';
-import type { AskHenriEnquiry } from '@/lib/learn';
-import { MAX_QUESTION_CHARS, submitQuestion, useQuestionCredits, useMyQuestions, markAnswerSeen, markAllAnswersSeen, hasUnseenAnswer } from '@/lib/askHenri';
+import { MAX_QUESTION_CHARS, submitQuestion, useQuestionCredits, useMyQuestions, markAllAnswersSeen, hasUnseenAnswer } from '@/lib/askHenri';
 import { usePaymentReturn } from '@/lib/payments';
 import { PaymentStatusBanner } from '@/components/PlanSales';
 import { BuyQuestions, CreditStatus, hasQuestionAvailable } from '@/components/AskHenriCredits';
@@ -147,7 +146,10 @@ export function AskHenriPage() {
       {creditsError && <ErrorBanner message={creditsError} />}
 
       {!myQuestionsLoading && myQuestions.length > 0 && (
-        <MyQuestionsCard questions={myQuestions} onOpenAnswer={reloadMyQuestions} />
+        <Card className="p-4 flex items-center justify-between gap-3 bg-ink-50 border-dashed">
+          <p className="text-sm text-ink-700">See your past questions and Henri's answers from <Link to="/account" className="font-semibold text-incendo-600 hover:underline">your account</Link>.</p>
+          <Badge variant="default">In your account</Badge>
+        </Card>
       )}
 
       {sent ? (
@@ -303,68 +305,5 @@ export function AskHenriPage() {
         </>
       )}
     </div>
-  );
-}
-
-function MyQuestionsCard({ questions, onOpenAnswer }: { questions: AskHenriEnquiry[]; onOpenAnswer: () => void }) {
-  const [open, setOpen] = useState<string | null>(null);
-
-  const toggle = (q: AskHenriEnquiry) => {
-    const next = open === q.id ? null : q.id;
-    setOpen(next);
-    if (next && q.answer && !q.answer_seen_at) {
-      markAnswerSeen(q.id).then(onOpenAnswer);
-    }
-  };
-
-  return (
-    <Card className="p-6 sm:p-8 animate-fade-in">
-      <div className="flex items-center gap-2 mb-4">
-        <MessageSquareText className="h-5 w-5 text-incendo-600" />
-        <h2 className="text-lg font-bold">My questions</h2>
-      </div>
-      <ul className="space-y-2">
-        {questions.map((q) => {
-          const unseen = !!q.answer && !q.answer_seen_at;
-          const isOpen = open === q.id;
-          return (
-            <li key={q.id} className="rounded-xl border border-ink-100">
-              <button type="button" onClick={() => toggle(q)} className="w-full text-left p-4">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <p className="text-sm font-semibold text-ink-950 truncate">{q.subject}</p>
-                      {q.answer ? (
-                        <Badge variant={unseen ? 'flame' : 'success'}>{unseen ? 'New answer' : 'Answered'}</Badge>
-                      ) : (
-                        <Badge variant="default">Awaiting reply</Badge>
-                      )}
-                    </div>
-                    <p className="text-xs text-ink-600 mt-1">{new Date(q.created_at).toLocaleDateString('en-ZA', { day: 'numeric', month: 'short', year: 'numeric' })}</p>
-                  </div>
-                  {isOpen ? <ChevronUp className="h-4 w-4 text-ink-600 shrink-0" /> : <ChevronDown className="h-4 w-4 text-ink-600 shrink-0" />}
-                </div>
-              </button>
-              {isOpen && (
-                <div className="border-t border-ink-100 px-4 pb-4 pt-3 space-y-3">
-                  <div>
-                    <p className="text-xs font-semibold uppercase tracking-wider text-ink-700">Your question</p>
-                    <p className="mt-1 text-sm text-ink-900 whitespace-pre-wrap">{q.message}</p>
-                  </div>
-                  {q.answer ? (
-                    <div className="rounded-xl bg-incendo-500/5 border border-incendo-200 p-3">
-                      <p className="text-xs font-semibold uppercase tracking-wider text-incendo-700">Henri's answer</p>
-                      <p className="mt-1 text-sm text-ink-900 whitespace-pre-wrap">{q.answer}</p>
-                    </div>
-                  ) : (
-                    <p className="text-sm text-ink-700">Henri hasn't replied yet — you'll see his answer here as soon as he does.</p>
-                  )}
-                </div>
-              )}
-            </li>
-          );
-        })}
-      </ul>
-    </Card>
   );
 }

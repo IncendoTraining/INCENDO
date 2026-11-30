@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { User, Mail, Lock, Save, LogOut, Shield, Video, Clock, CheckCircle2, Download } from 'lucide-react';
 import { Card, SectionTitle, Badge, ErrorBanner, Spinner } from '@/components/ui';
@@ -6,6 +6,8 @@ import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/lib/auth';
 import { usePlanActivations } from '@/lib/hooks';
 import { useMyEnquiries } from '@/lib/learnHooks';
+import { markAllAnswersSeen, hasUnseenAnswer } from '@/lib/askHenri';
+import { MyQuestionsCard } from '@/components/MyQuestionsCard';
 import { InstallAppCard } from '@/components/InstallApp';
 import { ExitPlanModal } from '@/components/ExitPlanModal';
 import { formatDay, getVideoDownloadUrl, occasionLabel, useMyVideoRequests, type VideoRequest } from '@/lib/videoMessages';
@@ -22,11 +24,22 @@ export function AccountPage() {
   const { profile, user, refreshProfile, signOut, isAdmin } = useAuth();
   const { activations, exitPlan } = usePlanActivations();
   const [exiting, setExiting] = useState<PlanActivation | null>(null);
-  const { enquiries } = useMyEnquiries(user?.id ?? null);
+  const { enquiries, loading: enquiriesLoading, reload: reloadEnquiries } = useMyEnquiries(user?.id ?? null);
   const { items: videoRequests, error: videoError } = useMyVideoRequests(user?.id);
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
   const [downloadError, setDownloadError] = useState('');
   const navigate = useNavigate();
+
+  // Clear the "new answer" nav badge as soon as the member opens their account,
+  // same behaviour as the old Ask Henri page had for its own question list.
+  useEffect(() => {
+    if (!user?.id || enquiriesLoading) return;
+    if (hasUnseenAnswer(enquiries)) {
+      markAllAnswersSeen(user.id).then(reloadEnquiries);
+    }
+    // Only re-run when the loaded enquiry set actually changes, not on every render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.id, enquiriesLoading, enquiries]);
 
   const downloadVideo = async (r: VideoRequest) => {
     if (!r.video_storage_path) return;
@@ -81,7 +94,7 @@ export function AccountPage() {
 
   return (
     <div className="surface-page space-y-6">
-      <SectionTitle title="Account" subtitle="Your profile, security, training plans and enquiries." />
+      <SectionTitle title="Account" subtitle="Your profile, security, training plans and questions." />
 
       {isAdmin && (
         <Card className="p-4 flex items-center gap-3 border-incendo-500/20">
@@ -143,28 +156,18 @@ export function AccountPage() {
         </Card>
       </div>
 
-      {/* My enquiries */}
+      {/* My questions (was "My enquiries") */}
       <div>
-        <SectionTitle title="My enquiries" subtitle="Questions you have sent to Henri in the last 7 days." />
+        <SectionTitle title="My questions" subtitle="Questions you have sent Henri in the last 7 days, and his answers." />
         {enquiries.length === 0 ? (
           <Card className="p-5">
             <p className="text-sm text-ink-600">
-              No recent enquiries.{' '}
+              No recent questions.{' '}
               <Link to="/ask-henri" className="text-incendo-600 hover:underline">Ask Henri a question</Link>.
             </p>
           </Card>
         ) : (
-          <div className="space-y-2">
-            {enquiries.map((e) => (
-              <Card key={e.id} className="p-4 flex items-center justify-between gap-3">
-                <div className="min-w-0 flex-1">
-                  <p className="text-sm text-ink-950 truncate">{e.subject}</p>
-                  <p className="text-xs text-ink-600">{new Date(e.created_at).toLocaleDateString()} · {e.category}</p>
-                </div>
-                <Badge variant={e.status === 'new' ? 'flame' : e.status === 'answered' ? 'success' : 'default'}>{e.status}</Badge>
-              </Card>
-            ))}
-          </div>
+          <MyQuestionsCard questions={enquiries} onOpenAnswer={reloadEnquiries} title="" />
         )}
       </div>
 
