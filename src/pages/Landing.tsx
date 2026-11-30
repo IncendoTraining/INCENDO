@@ -42,7 +42,6 @@ export function LandingPage() {
               <Link to="/plans" className="rounded-lg px-3 py-2 text-sm font-medium text-ink-800 hover:text-ink-950 hover:bg-white/60 transition-colors">Training Plans</Link>
               <Link to="/ask-henri" className="rounded-lg px-3 py-2 text-sm font-medium text-ink-800 hover:text-ink-950 hover:bg-white/60 transition-colors">Ask Henri</Link>
             </nav>
-            <Link to="/signup" className="btn-ghost text-sm shrink-0">Log in</Link>
           </div>
         </header>
 
