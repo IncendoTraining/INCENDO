@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { AlertTriangle, CalendarDays, CheckCircle2, Mail, PlayCircle, RefreshCw, Upload, Video, XCircle } from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
+import { AlertTriangle, CalendarDays, CheckCircle2, Mail, PlayCircle, RefreshCw, Video, XCircle } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { Badge, Card, EmptyState, ErrorBanner, Spinner } from '@/components/ui';
 import { formatDay, occasionLabel, type VideoRequest, type VideoRequestStatus } from '@/lib/videoMessages';
@@ -25,8 +25,6 @@ export function VideoRequestsTab() {
   const [items, setItems] = useState<VideoRequest[] | null>(null);
   const [error, setError] = useState('');
   const [busyId, setBusyId] = useState<string | null>(null);
-  const [uploadingId, setUploadingId] = useState<string | null>(null);
-  const [uploadError, setUploadError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     const statuses = FILTERS.find((f) => f.key === filter)!.statuses;
@@ -54,27 +52,6 @@ export function VideoRequestsTab() {
     load();
   };
 
-  const uploadVideo = async (r: VideoRequest, file: File) => {
-    setUploadingId(r.id);
-    setUploadError(null);
-    const ext = file.name.split('.').pop()?.toLowerCase() || 'mp4';
-    const path = `${r.id}/video-${Date.now()}.${ext}`;
-    const { error: upErr } = await supabase.storage.from('client-videos').upload(path, file, { upsert: true, contentType: file.type || 'video/mp4' });
-    if (upErr) {
-      console.error('Video upload failed:', upErr);
-      setUploadError(`The video could not be uploaded: ${upErr.message}`);
-      setUploadingId(null);
-      return;
-    }
-    const { error: dbErr } = await supabase
-      .from('video_requests')
-      .update({ video_storage_path: path, status: 'delivered', delivered_at: new Date().toISOString() })
-      .eq('id', r.id);
-    setUploadingId(null);
-    if (dbErr) { setUploadError('The video uploaded, but could not be linked to this request. Please try again.'); return; }
-    load();
-  };
-
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-3 flex-wrap">
@@ -93,7 +70,6 @@ export function VideoRequestsTab() {
       </div>
 
       {error && <ErrorBanner message={error} />}
-      {uploadError && <ErrorBanner message={uploadError} />}
 
       {items === null ? (
         <Spinner className="h-32" />
@@ -140,32 +116,19 @@ export function VideoRequestsTab() {
                 ) : null}
               </div>
 
-              {r.video_storage_path && (
-                <p className="flex items-center gap-1.5 text-xs text-success-700">
-                  <CheckCircle2 className="h-3.5 w-3.5" /> Video uploaded{r.video_uploaded_at ? ` ${formatDay(r.video_uploaded_at)}` : ''} — the client can download it from their account.
-                </p>
-              )}
-
               {(r.status === 'paid' || r.status === 'in_progress') && (
-                <div className="flex flex-wrap items-center gap-2 pt-1">
+                <div className="flex flex-wrap gap-2 pt-1">
                   {r.status === 'paid' && (
                     <button disabled={busyId === r.id} onClick={() => setStatus(r, 'in_progress')} className="btn-secondary text-sm">
                       <PlayCircle className="h-4 w-4" /> Mark Recording
                     </button>
                   )}
-                  <UploadVideoButton busy={uploadingId === r.id} onFile={(f) => uploadVideo(r, f)} />
-                  <button disabled={busyId === r.id} onClick={() => setStatus(r, 'delivered')} className="btn-ghost text-sm">
-                    <CheckCircle2 className="h-4 w-4" /> Mark Delivered (no file)
+                  <button disabled={busyId === r.id} onClick={() => setStatus(r, 'delivered')} className="btn-primary text-sm">
+                    <CheckCircle2 className="h-4 w-4" /> Mark Delivered
                   </button>
                   <button disabled={busyId === r.id} onClick={() => setStatus(r, 'cancelled')} className="btn-ghost text-sm text-error-600">
                     <XCircle className="h-4 w-4" /> Cancel
                   </button>
-                </div>
-              )}
-
-              {r.status === 'delivered' && (
-                <div className="flex flex-wrap items-center gap-2 pt-1">
-                  <UploadVideoButton busy={uploadingId === r.id} onFile={(f) => uploadVideo(r, f)} label={r.video_storage_path ? 'Replace video' : 'Upload video'} />
                 </div>
               )}
             </Card>
@@ -173,28 +136,6 @@ export function VideoRequestsTab() {
         })
       )}
     </div>
-  );
-}
-
-function UploadVideoButton({ busy, onFile, label }: { busy: boolean; onFile: (file: File) => void; label?: string }) {
-  const inputRef = useRef<HTMLInputElement>(null);
-  return (
-    <label className={classNames('btn-primary text-sm cursor-pointer', busy && 'opacity-60 pointer-events-none')}>
-      {busy ? <Spinner className="h-4 w-4" /> : <Upload className="h-4 w-4" />}
-      {busy ? 'Uploading…' : (label ?? 'Upload video')}
-      <input
-        ref={inputRef}
-        type="file"
-        accept="video/mp4,video/quicktime,video/*"
-        className="sr-only"
-        disabled={busy}
-        onChange={(e) => {
-          const file = e.target.files?.[0];
-          if (file) onFile(file);
-          if (inputRef.current) inputRef.current.value = '';
-        }}
-      />
-    </label>
   );
 }
 

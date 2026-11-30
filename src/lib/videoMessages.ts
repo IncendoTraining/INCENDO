@@ -66,11 +66,3 @@ export function useMyVideoRequests(userId: string | undefined) {
 export function formatDay(iso: string) {
   return new Date(iso).toLocaleDateString('en-ZA', { day: 'numeric', month: 'long', year: 'numeric' });
 }
-
-// Private bucket + short-lived signed URL: the storage policy only signs for
-// the request's own owner or an admin (see migration 0062).
-export async function getVideoDownloadUrl(storagePath: string): Promise<string | null> {
-  const { data, error } = await supabase.storage.from('client-videos').createSignedUrl(storagePath, 300, { download: true });
-  if (error || !data?.signedUrl) return null;
-  return data.signedUrl;
-}

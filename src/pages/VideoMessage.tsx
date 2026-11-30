@@ -8,14 +8,14 @@ import { VideoRequestForm } from '@/components/VideoRequestForm';
 import { useMyVideoRequests, VIDEO_PRICE_LABEL } from '@/lib/videoMessages';
 
 const PURCHASE_MESSAGES = {
-  paid: { tone: 'success' as const, title: 'Payment received. Henri has your request.', text: 'Your personal video will be ready within 7 days. You can track it from your account.' },
+  paid: { tone: 'success' as const, title: 'Payment received. Henri has your request.', text: 'Your personal video will be emailed to you within 7 days. You can track it from your account.' },
   pending: { tone: 'warning' as const, title: 'Payment is still being confirmed', text: 'Your request will appear in your account as soon as Yoco confirms the payment. Refresh this page in a minute. If it does not appear, email info@incendocoaching.com.' },
 };
 
 const PERKS = [
   { icon: Video, title: 'Up to 2 minutes', text: 'Personally recorded by Henri, just for you.' },
-  { icon: Timer, title: 'Within 7 days', text: 'Ready to download within a week of ordering.' },
-  { icon: Mail, title: 'Yours to keep', text: 'Download it straight to your phone from your account.' },
+  { icon: Timer, title: 'Within 7 days', text: 'Delivered to your inbox within a week of ordering.' },
+  { icon: Mail, title: 'Sent by email', text: 'Easy to save, share or play on race morning.' },
 ];
 
 export function VideoMessagePage() {
@@ -54,7 +54,7 @@ export function VideoMessagePage() {
 
       {items.length > 0 && (
         <Card className="p-4 flex items-center justify-between gap-3 bg-ink-50 border-dashed">
-          <p className="text-sm text-ink-700">Track or download a video you have already ordered from <Link to="/account" className="font-semibold text-incendo-600 hover:underline">your account</Link>.</p>
+          <p className="text-sm text-ink-700">Track a video you have already ordered from <Link to="/account" className="font-semibold text-incendo-600 hover:underline">your account</Link>.</p>
           <Badge variant="default">In your account</Badge>
         </Card>
       )}
