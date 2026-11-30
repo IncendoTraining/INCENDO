@@ -30,8 +30,8 @@ function pickTeaserProducts(products: Product[], count: number): Product[] {
   return [...picked, ...rest].slice(0, count);
 }
 
-// Short, clean pitch page — no forms here. "Join Free" / "Log In" both go to the dedicated
-// /signup page, which is where the actual account creation and login forms live.
+// Short, clean pitch page — no forms here. "Join Free" goes to the dedicated /signup page and
+// "Log In" to the dedicated /login page, where the actual account creation and login forms live.
 export function LandingPage() {
   const { session, profile, loading } = useAuth();
   const navigate = useNavigate();
@@ -96,7 +96,7 @@ export function LandingPage() {
                     <Link to="/signup" className="btn-primary">
                       Join Free <ArrowRight className="h-4 w-4" />
                     </Link>
-                    <Link to="/signup" className="inline-flex items-center gap-2 rounded-xl border border-white/40 bg-white/10 px-5 py-2.5 text-sm font-semibold text-white backdrop-blur transition-colors hover:bg-white/20">
+                    <Link to="/login" className="inline-flex items-center gap-2 rounded-xl border border-white/40 bg-white/10 px-5 py-2.5 text-sm font-semibold text-white backdrop-blur transition-colors hover:bg-white/20">
                       Log In
                     </Link>
                   </div>
@@ -110,7 +110,7 @@ export function LandingPage() {
               </p>
               <div className="mt-5 flex sm:hidden gap-3">
                 <Link to="/signup" className="btn-primary">Join Free <ArrowRight className="h-4 w-4" /></Link>
-                <Link to="/signup" className="btn-secondary">Log In</Link>
+                <Link to="/login" className="btn-secondary">Log In</Link>
               </div>
             </div>
           </div>
