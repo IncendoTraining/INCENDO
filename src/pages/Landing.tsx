@@ -86,6 +86,11 @@ export function LandingPage() {
                 Expert advice, structured plans and direct access to Henri — everything you need to
                 learn, train and race with confidence, whatever level you are starting from.
               </p>
+              <div className="mt-6">
+                <Link to="/learn" className="btn-secondary">
+                  Browse the app first <ArrowRight className="h-4 w-4" />
+                </Link>
+              </div>
             </div>
           </div>
         </section>
