@@ -20,7 +20,9 @@ export function useQuestionCredits(userId: string | undefined) {
   const [error, setError] = useState('');
 
   const reload = useCallback(async () => {
-    if (!userId) return;
+    // Logged-out visitor: there is no row to read yet, but render the form area
+    // (gated at submit time) instead of spinning forever waiting for a user id.
+    if (!userId) { setError(''); setCredits({ freeAvailable: true, balance: 0 }); return; }
     const { data, error: err } = await supabase
       .from('ask_henri_credits')
       .select('free_used, balance')

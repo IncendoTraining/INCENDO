@@ -25,10 +25,11 @@ import { AccountPage } from '@/pages/Account';
 import { AdminPage } from '@/pages/Admin';
 import { NotFoundPage } from '@/pages/NotFound';
 
-// Learn is free to browse without an account. A signed-in member still gets
-// their normal app chrome (nav, account menu); a logged-out visitor gets the
-// lightweight public header instead, since the member nav would otherwise
-// send them straight to sign-up on almost every click.
+// Shared wrapper for pages that are free to view without an account (Learn,
+// Ask Henri). A signed-in member still gets their normal app chrome (nav,
+// account menu); a logged-out visitor gets the lightweight public header
+// instead, since the member nav would otherwise send them straight to
+// sign-up on almost every click.
 function LearnLayout({ children }: { children: ReactNode }) {
   const { session, loading } = useAuth();
   if (loading) {
@@ -133,9 +134,9 @@ export default function App() {
           <Route
             path="/ask-henri"
             element={
-              <RequireAuth>
-                <AppLayout><AskHenriPage /></AppLayout>
-              </RequireAuth>
+              <LearnLayout>
+                <AskHenriPage />
+              </LearnLayout>
             }
           />
           <Route

@@ -111,6 +111,12 @@ Deno.serve(async (req: Request) => {
       );
     if (entErr) throw entErr;
 
+    // Buying a paid plan also hands the buyer 5 Ask Henri credits, on top of
+    // whatever balance they already have. A mail/credit hiccup here must not
+    // undo the plan unlock above, so this is best-effort and logged, not thrown.
+    const { error: creditErr } = await supabase.rpc('grant_plan_purchase_credits', { p_order_id: order.id });
+    if (creditErr) console.error('grant_plan_purchase_credits failed for order', order.id, creditErr);
+
     return json({ received: true });
   } catch (err) {
     console.error('yoco-webhook failed:', err);

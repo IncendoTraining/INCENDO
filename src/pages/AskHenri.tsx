@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
-import { Send, MessageCircleQuestion, CalendarCheck, CheckCircle2, ExternalLink, X } from 'lucide-react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Send, MessageCircleQuestion, CalendarCheck, CheckCircle2, ExternalLink, X, Gift, UserPlus } from 'lucide-react';
 import { Card, PageHeader, ErrorBanner, Spinner, Badge } from '@/components/ui';
 import { SUPABASE_URL } from '@/lib/supabase';
 import { useAuth } from '@/lib/auth';
@@ -58,6 +58,7 @@ const PURCHASE_MESSAGES = {
 
 export function AskHenriPage() {
   const { user, profile } = useAuth();
+  const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const { credits, error: creditsError, reload: reloadCredits } = useQuestionCredits(user?.id);
   const { questions: myQuestions, loading: myQuestionsLoading, reload: reloadMyQuestions } = useMyQuestions(user?.id);
@@ -89,6 +90,12 @@ export function AskHenriPage() {
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+    if (!user) {
+      // Logged-out visitor: never call the sign-in-required RPC. Send them to create a
+      // free account instead (their first question is free), landing back here after.
+      navigate('/', { state: { from: '/ask-henri' } });
+      return;
+    }
     if (!name.trim() || !email.trim() || !subject.trim() || !message.trim()) {
       setError('Please fill in your name, email, subject and question.');
       return;
@@ -187,16 +194,28 @@ export function AskHenriPage() {
               !creditsError && <Spinner className="h-16" />
             ) : (
             <div className="space-y-5">
-              <CreditStatus credits={credits} onBuy={() => setShowBuy((v) => !v)} />
-              {(!canAsk || showBuy) && (
-                <div className="relative rounded-2xl border border-ink-200 bg-ink-50/60 p-4 sm:p-5">
-                  {canAsk && (
-                    <button type="button" onClick={() => setShowBuy(false)} className="absolute top-3 right-3 h-8 w-8 rounded-full hover:bg-ink-950/5 flex items-center justify-center" aria-label="Close">
-                      <X className="h-4 w-4 text-ink-700" />
-                    </button>
+              {user ? (
+                <>
+                  <CreditStatus credits={credits} onBuy={() => setShowBuy((v) => !v)} />
+                  {(!canAsk || showBuy) && (
+                    <div className="relative rounded-2xl border border-ink-200 bg-ink-50/60 p-4 sm:p-5">
+                      {canAsk && (
+                        <button type="button" onClick={() => setShowBuy(false)} className="absolute top-3 right-3 h-8 w-8 rounded-full hover:bg-ink-950/5 flex items-center justify-center" aria-label="Close">
+                          <X className="h-4 w-4 text-ink-700" />
+                        </button>
+                      )}
+                      <p className="font-semibold text-ink-950 mb-4">Buy questions</p>
+                      <BuyQuestions />
+                    </div>
                   )}
-                  <p className="font-semibold text-ink-950 mb-4">Buy questions</p>
-                  <BuyQuestions />
+                </>
+              ) : (
+                <div className="flex items-center gap-3 rounded-2xl border border-success-500/30 bg-success-500/10 px-4 py-3">
+                  <Gift className="h-5 w-5 text-success-700 shrink-0" />
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-semibold text-ink-950">Your first question is free</p>
+                    <p className="text-xs text-ink-700 leading-relaxed">Create a free account to send it. After that, questions are R15 each or 10 for R100, or buy a plan for 5 free questions.</p>
+                  </div>
                 </div>
               )}
             <form className="space-y-4" onSubmit={submit}>
@@ -269,8 +288,12 @@ export function AskHenriPage() {
                 <p className="mt-1.5 text-xs text-ink-600">One question per message, up to {MAX_QUESTION_CHARS} characters, so Henri can give you a focused answer.</p>
               </div>
               {error && <ErrorBanner message={error} />}
-              <button type="submit" className="btn-primary w-full sm:w-auto" disabled={busy || !canAsk}>
-                {busy ? <Spinner className="h-5" /> : <>{credits.freeAvailable ? 'Send My Free Question' : 'Send My Question'} <Send className="h-4 w-4" /></>}
+              <button type="submit" className="btn-primary w-full sm:w-auto" disabled={busy || (!!user && !canAsk)}>
+                {busy
+                  ? <Spinner className="h-5" />
+                  : !user
+                    ? <>Create Free Account to Send <UserPlus className="h-4 w-4" /></>
+                    : <>{credits.freeAvailable ? 'Send My Free Question' : 'Send My Question'} <Send className="h-4 w-4" /></>}
               </button>
             </form>
             </div>
