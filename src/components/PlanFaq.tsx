@@ -9,6 +9,10 @@ const FAQS: { q: string; a: string }[] = [
     a: 'Each plan shows its level, length and disciplines. Pick the one that matches your race distance and how much training you are doing right now. If you are unsure, ask Henri and he will point you in the right direction.',
   },
   {
+    q: 'Do I need an account to use the free plan?',
+    a: 'Yes. Browsing the plan list is open to everyone, but opening a plan — including the free one — needs a free account so your progress is saved. Tap "Join Free" to create one in a few seconds, then open the plan again.',
+  },
+  {
     q: 'How do I pay for a plan?',
     a: 'Open the plan and tap the buy button. You pay once, securely by card in ZAR, and the plan unlocks in your account straight after payment.',
   },
@@ -35,6 +39,10 @@ const FAQS: { q: string; a: string }[] = [
   {
     q: 'What if I need to stop a plan?',
     a: 'You can exit a plan at any time from the plan page and start it again later, as long as your access has not ended. Exiting and restarting does not reset your access end date.',
+  },
+  {
+    q: 'Can I buy a personal video message without an account?',
+    a: 'Yes, a video message from Henri is the one thing you can buy as a guest, no account needed. Pay, and the finished video is sent to your email. Everything else — training plans, question packs — needs a free account first.',
   },
 ];
 
