@@ -5,6 +5,9 @@ import {
 } from 'lucide-react';
 import { Card, Spinner, EmptyState, PageHeader, Badge, CategoryFilter } from '@/components/ui';
 import { TipCard } from '@/components/TipCard';
+import { TipCarousel } from '@/components/TipCarousel';
+import { Carousel } from '@/components/Carousel';
+import { useAuth } from '@/lib/auth';
 import { useEducationalContent } from '@/lib/learnHooks';
 import { youtubeId, type EducationalContentType, type EducationalContent } from '@/lib/learn';
 import { classNames } from '@/lib/format';
@@ -16,23 +19,36 @@ const TYPE_META: Record<EducationalContentType, { label: string; icon: typeof Pl
 };
 
 export function LearnPage() {
+  const { user } = useAuth();
   const { items: allItems, loading } = useEducationalContent();
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('All');
+  const [tipCategory, setTipCategory] = useState('All');
 
   const tips = useMemo(() => allItems.filter((i) => i.content_type === 'tip'), [allItems]);
   const items = useMemo(() => allItems.filter((i) => i.content_type !== 'tip'), [allItems]);
   const videos = useMemo(() => items.filter((i) => i.content_type === 'video'), [items]);
   const articles = useMemo(() => items.filter((i) => i.content_type === 'article'), [items]);
 
-  // One tip a day, the same one for everyone: pick by day-of-year modulo tip count
-  // rather than at random, so it doesn't change on every page load or refresh.
+  // Logged-out visitors get a single Tip of the Day — the same one for everyone, picked
+  // by day-of-year modulo tip count rather than at random, so it doesn't change on every
+  // page load. Logged-in members get the full browsable Quick Tips carousel instead.
   const tipOfTheDay = useMemo(() => {
     if (tips.length === 0) return null;
     const start = new Date(new Date().getFullYear(), 0, 0);
     const dayOfYear = Math.floor((Date.now() - start.getTime()) / 86_400_000);
     return tips[dayOfYear % tips.length];
   }, [tips]);
+
+  const tipCategories = useMemo(() => {
+    const used = Array.from(new Set(tips.map((i) => i.category).filter(Boolean)));
+    return ['All', ...used.sort((a, b) => a.localeCompare(b))];
+  }, [tips]);
+
+  const filteredTips = useMemo(
+    () => (tipCategory === 'All' ? tips : tips.filter((t) => t.category === tipCategory)),
+    [tips, tipCategory],
+  );
 
   const categories = useMemo(() => {
     const used = Array.from(new Set(items.map((i) => i.category).filter(Boolean)));
@@ -84,12 +100,30 @@ export function LearnPage() {
         </Link>
       )}
 
-      {/* Tip of the day */}
-      {tipOfTheDay && (
-        <section className="animate-fade-in">
-          <h2 className="text-xl font-bold mb-4">Tip of the day</h2>
-          <TipCard tip={tipOfTheDay} />
-        </section>
+      {/* Quick tips: single Tip of the Day for visitors, full carousel for members */}
+      {user ? (
+        tips.length > 0 && (
+          <section className="animate-fade-in">
+            <h2 className="text-xl font-bold mb-4">Quick tips</h2>
+            {tipCategories.length > 2 && (
+              <div className="mb-4">
+                <CategoryFilter label="Category" value={tipCategory} onChange={setTipCategory} options={tipCategories} />
+              </div>
+            )}
+            {filteredTips.length > 0 ? (
+              <TipCarousel tips={filteredTips} />
+            ) : (
+              <p className="text-sm text-ink-700">No tips in this category yet.</p>
+            )}
+          </section>
+        )
+      ) : (
+        tipOfTheDay && (
+          <section className="animate-fade-in">
+            <h2 className="text-xl font-bold mb-4">Tip of the day</h2>
+            <TipCard tip={tipOfTheDay} />
+          </section>
+        )
       )}
 
       {/* Search + filters */}
@@ -123,13 +157,13 @@ export function LearnPage() {
           {filteredVideos.length > 0 && (
             <section className="animate-fade-in">
               <h2 className="text-xl font-bold mb-4">Videos</h2>
-              <ContentGrid items={filteredVideos} />
+              <ContentCarousel items={filteredVideos} />
             </section>
           )}
           {filteredArticles.length > 0 && (
             <section className="animate-fade-in">
               <h2 className="text-xl font-bold mb-4">Articles</h2>
-              <ContentGrid items={filteredArticles} />
+              <ContentCarousel items={filteredArticles} />
             </section>
           )}
         </>
@@ -138,30 +172,32 @@ export function LearnPage() {
   );
 }
 
-function ContentGrid({ items }: { items: EducationalContent[] }) {
+function ContentCarousel({ items }: { items: EducationalContent[] }) {
   return (
-    <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+    <Carousel itemCount={items.length}>
       {items.map((item) => {
         const meta = TYPE_META[item.content_type];
         return (
-          <Link key={item.id} to={`/learn/${item.id}`} className="block">
-            <Card hover className="overflow-hidden h-full flex flex-col">
-              <Thumb item={item} className="h-36 w-full" />
-              <div className="p-4 flex flex-col flex-1">
-                <div className="flex items-center gap-2">
-                  <Badge variant={meta.badge}><meta.icon className="h-3 w-3" /> {meta.label}</Badge>
-                  <span className="text-[11px] text-ink-600 truncate">{item.category}</span>
+          <div key={item.id} data-carousel-item className="snap-start shrink-0 w-[85%] sm:w-[320px]">
+            <Link to={`/learn/${item.id}`} className="block h-full">
+              <Card hover className="overflow-hidden h-full flex flex-col">
+                <Thumb item={item} className="h-36 w-full" />
+                <div className="p-4 flex flex-col flex-1">
+                  <div className="flex items-center gap-2">
+                    <Badge variant={meta.badge}><meta.icon className="h-3 w-3" /> {meta.label}</Badge>
+                    <span className="text-[11px] text-ink-600 truncate">{item.category}</span>
+                  </div>
+                  <h3 className="font-semibold mt-2">{item.title}</h3>
+                  {item.description && (
+                    <p className="mt-1 text-sm text-ink-800 line-clamp-2 flex-1">{item.description}</p>
+                  )}
                 </div>
-                <h3 className="font-semibold mt-2">{item.title}</h3>
-                {item.description && (
-                  <p className="mt-1 text-sm text-ink-800 line-clamp-2 flex-1">{item.description}</p>
-                )}
-              </div>
-            </Card>
-          </Link>
+              </Card>
+            </Link>
+          </div>
         );
       })}
-    </div>
+    </Carousel>
   );
 }
 
