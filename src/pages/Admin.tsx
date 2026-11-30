@@ -944,7 +944,7 @@ function EnquiriesTab() {
                       onChange={(ev) => { setReplyDraft(ev.target.value); setReplySaved(false); }}
                       rows={4}
                       className="mt-1 w-full rounded-xl border border-ink-200 p-3 text-sm text-ink-950 focus:outline-none focus:ring-2 focus:ring-incendo-400"
-                      placeholder="Write your reply here. The member will see this in-app as soon as you save it."
+                      placeholder="Write your reply here. The member will see this in-app as soon as you send it."
                     />
                     <div className="mt-2 flex flex-wrap items-center gap-2">
                       <button
@@ -952,9 +952,9 @@ function EnquiriesTab() {
                         disabled={busy || !replyDraft.trim()}
                         className="btn-primary text-sm"
                       >
-                        {e.answer ? 'Update answer' : 'Save answer'}
+                        {e.answer ? 'Update answer' : 'Send answer'}
                       </button>
-                      {replySaved && <span className="text-xs text-success-700 font-semibold">Saved — {e.name} will see this now.</span>}
+                      {replySaved && <span className="text-xs text-success-700 font-semibold">Sent — {e.name} will see this now.</span>}
                       {replyError && <span className="text-xs text-error-600">{replyError}</span>}
                     </div>
                   </div>
