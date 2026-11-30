@@ -12,11 +12,11 @@ import type { Product } from '@/lib/types';
 // still needs the free account to use (tracking progress, sending a question, activating a
 // plan) — the /signup page spells that distinction out explicitly.
 const FEATURES = [
-  { icon: GraduationCap, title: 'Free training advice', text: 'Short, practical videos and articles from Henri on swim, bike, run and racing.', tag: 'Browse free', to: '/learn' },
-  { icon: Timer, title: 'Structured training plans', text: 'Week-by-week programmes from beginner starter blocks to 70.3. Browse the library free; sign up to start one.', tag: 'Browse free', to: '/plans' },
-  { icon: MessageCircleQuestion, title: 'Ask Henri', text: 'Send Henri your training questions and get expert answers by email. Your first question is free.', tag: 'Browse free', to: '/ask-henri' },
-  { icon: Dumbbell, title: 'Your personal training area', text: 'Track every week and session, and pick up right where you left off.' },
-  { icon: Video, title: 'Personal video messages', text: 'Race-day motivation or a birthday surprise, recorded by Henri.' },
+  { icon: GraduationCap, title: 'Free training advice', tag: 'Browse free', to: '/learn' },
+  { icon: Timer, title: 'Structured training plans', tag: 'Browse free', to: '/plans' },
+  { icon: MessageCircleQuestion, title: 'Ask Henri', tag: 'Browse free', to: '/ask-henri' },
+  { icon: Dumbbell, title: 'Your personal training area' },
+  { icon: Video, title: 'Personal video messages' },
 ];
 
 // Teaser deliberately shows these three, in this order, rather than whichever three
@@ -99,10 +99,7 @@ export function LandingPage() {
               </div>
             </div>
             <div className="mt-6">
-              <div className="inline-flex items-center gap-1.5 chip bg-incendo-500/10 text-incendo-700 border border-incendo-500/30">
-                <Flame className="h-3.5 w-3.5" /> Created by Henri Schoeman | Olympic Medallist
-              </div>
-              <p className="mt-4 text-base sm:text-lg text-ink-800 leading-relaxed max-w-xl">
+              <p className="text-base sm:text-lg text-ink-800 leading-relaxed max-w-xl">
                 Expert advice, structured plans and direct access to Henri. Everything you need to
                 learn, train and race with confidence, whatever level you are starting from.
               </p>
@@ -122,19 +119,16 @@ export function LandingPage() {
               {FEATURES.map((f) => {
                 const content = (
                   <>
-                    <span className="h-10 w-10 rounded-xl bg-incendo-500/10 text-incendo-600 flex items-center justify-center shrink-0 transition-colors duration-300 group-hover:bg-incendo-500 group-hover:text-white">
-                      <f.icon className="h-5 w-5" />
+                    <span className="h-12 w-12 rounded-xl bg-incendo-500/10 text-incendo-600 flex items-center justify-center shrink-0 transition-colors duration-300 group-hover:bg-incendo-500 group-hover:text-white">
+                      <f.icon className="h-6 w-6" />
                     </span>
-                    <span className="min-w-0">
-                      <span className="flex items-center gap-2 text-sm font-semibold text-ink-950">
-                        {f.title}
-                        {f.tag && <span className="rounded-full bg-success-500/10 px-2 py-0.5 text-[11px] font-semibold text-success-700">{f.tag}</span>}
-                      </span>
-                      <span className="block text-sm text-ink-700 leading-relaxed">{f.text}</span>
+                    <span className="min-w-0 flex items-center gap-2">
+                      <span className="text-lg sm:text-xl font-bold text-ink-950">{f.title}</span>
+                      {f.tag && <span className="rounded-full bg-success-500/10 px-2 py-0.5 text-[11px] font-semibold text-success-700">{f.tag}</span>}
                     </span>
                   </>
                 );
-                const className = 'group flex items-start gap-4 rounded-2xl border border-ink-200 bg-white px-4 py-3.5 transition-all duration-300 hover:border-incendo-300 hover:shadow-card hover:-translate-y-0.5';
+                const className = 'group flex items-center gap-4 rounded-2xl border border-ink-200 bg-white px-4 py-4 transition-all duration-300 hover:border-incendo-300 hover:shadow-card hover:-translate-y-0.5';
                 return f.to ? (
                   <Link key={f.title} to={f.to} className={className}>{content}</Link>
                 ) : (
