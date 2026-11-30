@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useParams, useNavigate, useSearchParams, useLocation } from 'react-router-dom';
 import {
   ArrowLeft, ArrowRight, BookOpen, CalendarDays, CheckCircle2, ChevronRight, Clock, FileText,
@@ -32,6 +32,15 @@ export function PlanDetailPage() {
   const [params, setParams] = useSearchParams();
   const tabParam = params.get('tab');
   const { state: paymentState, dismiss: dismissPayment } = usePaymentReturn(params.get('payment'), params.get('order'), reloadEntitlements);
+  // Yoco's redirect lands back on this same URL, and the browser can restore whatever
+  // scroll position the user was at before checkout — easy to miss the payment banner
+  // and newly-unlocked content below it. Jump to the top as soon as we're confirming
+  // the payment, so the banner and the rest of the page are visible immediately.
+  useEffect(() => {
+    if (paymentState === 'confirming' || paymentState === 'paid') {
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+  }, [paymentState]);
   // Plans delivered only as a PDF have no in-app sessions, so the full plan replaces the weeks list.
   const guideOnly = unlocked && progress.totalSessions === 0 && !!product?.pdf_storage_path;
   const defaultTab: Tab = guideOnly ? 'guide' : 'weeks';
