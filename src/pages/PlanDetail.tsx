@@ -66,8 +66,8 @@ export function PlanDetailPage() {
   const hasGuidance = !!(guidance.effort_guide?.length || guidance.safety?.length || guidance.nutrition?.length);
   const tabs = ([
     ['weeks', 'Weeks'],
-    ['guide', guideOnly ? 'Full Plan' : 'Training Guide'],
     ['guidance', 'Guidance'],
+    ['guide', guideOnly ? 'Full Plan' : 'Training Guide'],
   ] as [Tab, string][]).filter(([id]) => (id !== 'weeks' || !guideOnly) && (id !== 'guidance' || hasGuidance));
 
   const start = async () => {
