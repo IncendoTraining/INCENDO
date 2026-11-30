@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, PlayCircle, Lightbulb, FileText, CalendarDays } from 'lucide-react';
-import { Card, Spinner, EmptyState, Badge, ErrorBanner } from '@/components/ui';
+import { Spinner, EmptyState, Badge, ErrorBanner } from '@/components/ui';
 import { supabase } from '@/lib/supabase';
 import { useDocumentMeta } from '@/lib/hooks';
 import { Thumb } from './Learn';
@@ -123,17 +123,6 @@ export function LearnDetailPage() {
           <div className="space-y-4">{paragraphs.map(renderBlock)}</div>
         )}
       </article>
-
-      <Card className="p-5 flex flex-col sm:flex-row items-start sm:items-center gap-4">
-        <div className="flex-1">
-          <p className="text-sm font-semibold">Want advice tailored to you?</p>
-          <p className="text-xs text-ink-800 mt-0.5">Send Henri your training question, or explore the INCENDO plan library.</p>
-        </div>
-        <div className="flex gap-2">
-          <Link to="/ask-henri" className="btn-secondary text-sm">Ask Henri</Link>
-          <Link to="/plans" className="btn-primary text-sm">View plans</Link>
-        </div>
-      </Card>
     </div>
   );
 }
