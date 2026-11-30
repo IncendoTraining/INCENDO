@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Send, MessageCircleQuestion, CalendarCheck, CheckCircle2, ExternalLink, X, MessageSquareText, ChevronDown, ChevronUp } from 'lucide-react';
 import { Card, PageHeader, ErrorBanner, Spinner, Badge } from '@/components/ui';
@@ -6,7 +6,7 @@ import { SUPABASE_URL } from '@/lib/supabase';
 import { useAuth } from '@/lib/auth';
 import { ENQUIRY_CATEGORIES } from '@/lib/learn';
 import type { AskHenriEnquiry } from '@/lib/learn';
-import { MAX_QUESTION_CHARS, submitQuestion, useQuestionCredits, useMyQuestions, markAnswerSeen } from '@/lib/askHenri';
+import { MAX_QUESTION_CHARS, submitQuestion, useQuestionCredits, useMyQuestions, markAnswerSeen, markAllAnswersSeen, hasUnseenAnswer } from '@/lib/askHenri';
 import { usePaymentReturn } from '@/lib/payments';
 import { PaymentStatusBanner } from '@/components/PlanSales';
 import { BuyQuestions, CreditStatus, hasQuestionAvailable } from '@/components/AskHenriCredits';
@@ -63,6 +63,17 @@ export function AskHenriPage() {
   const { credits, error: creditsError, reload: reloadCredits } = useQuestionCredits(user?.id);
   const { questions: myQuestions, loading: myQuestionsLoading, reload: reloadMyQuestions } = useMyQuestions(user?.id);
   const { state: paymentState, dismiss: dismissPayment } = usePaymentReturn(params.get('payment'), params.get('order'), reloadCredits);
+
+  // Clear the "new answer" nav badge as soon as the member lands on this page, rather than
+  // only once they expand each individual answered question.
+  useEffect(() => {
+    if (!user?.id || myQuestionsLoading) return;
+    if (hasUnseenAnswer(myQuestions)) {
+      markAllAnswersSeen(user.id).then(reloadMyQuestions);
+    }
+    // Only re-run when the loaded question set actually changes, not on every render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.id, myQuestionsLoading, myQuestions]);
   const [showBuy, setShowBuy] = useState(false);
   const [name, setName] = useState(profile?.first_name ?? '');
   const [email, setEmail] = useState(user?.email ?? '');

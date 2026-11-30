@@ -91,6 +91,18 @@ export async function markAnswerSeen(enquiryId: string): Promise<void> {
     .is('answer_seen_at', null);
 }
 
+// Clears every unseen answer for this member in one go — used so the Ask Henri nav badge
+// disappears as soon as the member opens the Ask Henri page, not only once they expand
+// each individual answered question.
+export async function markAllAnswersSeen(userId: string): Promise<void> {
+  await supabase
+    .from('ask_henri_enquiries')
+    .update({ answer_seen_at: new Date().toISOString() })
+    .eq('user_id', userId)
+    .not('answer', 'is', null)
+    .is('answer_seen_at', null);
+}
+
 // True when the member has at least one answered question they have not yet opened —
 // drives the badge on the Ask Henri nav icon.
 export function hasUnseenAnswer(questions: AskHenriEnquiry[]): boolean {
