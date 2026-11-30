@@ -115,8 +115,16 @@ export function PlanDetailPage() {
     setBusy(true);
     const r = await redeem(code, product.id);
     setBusy(false);
-    if (!r.ok) setError(r.error ?? 'Redemption failed. Please try again.');
-    else window.location.reload();
+    if (!r.ok) {
+      setError(r.error ?? 'Redemption failed. Please try again.');
+      return;
+    }
+    // The access-code box sits near the bottom of the locked view, so a full reload here
+    // would otherwise come back exactly where the browser left off — stuck mid-page instead
+    // of showing the newly-unlocked plan from the top.
+    if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual';
+    window.scrollTo(0, 0);
+    window.location.reload();
   };
 
   return (
