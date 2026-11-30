@@ -117,7 +117,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
               aria-label="Toggle account menu"
             >
               <UserIcon className="h-5 w-5" />
-              {hasNewAnswer && <NotificationBadge className="top-0.5 right-0.5" />}
+              {hasNewAnswer && <NotificationBadge className="top-0 right-0" />}
             </button>
           </div>
         </div>
@@ -133,7 +133,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
               >
                 <span className="relative">
                   <UserIcon className="h-4 w-4" />
-                  {hasNewAnswer && <NotificationBadge className="-top-1 -right-1" />}
+                  {hasNewAnswer && <NotificationBadge className="-top-1 -right-2.5" />}
                 </span>
                 {profile?.first_name || 'Account'} — profile & settings
               </Link>

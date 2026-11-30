@@ -943,7 +943,8 @@ function EnquiriesTab() {
                       value={replyDraft}
                       onChange={(ev) => { setReplyDraft(ev.target.value); setReplySaved(false); }}
                       rows={4}
-                      className="mt-1 w-full rounded-xl border border-ink-200 p-3 text-sm text-ink-950 focus:outline-none focus:ring-2 focus:ring-incendo-400"
+                      className="mt-1 w-full rounded-xl border border-ink-200 p-3 text-ink-950 focus:outline-none focus:ring-2 focus:ring-incendo-400"
+                      style={{ fontSize: '16px' }}
                       placeholder="Write your reply here. The member will see this in-app as soon as you send it."
                     />
                     <div className="mt-2 flex flex-wrap items-center gap-2">
