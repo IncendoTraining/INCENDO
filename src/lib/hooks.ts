@@ -4,6 +4,17 @@ import { useAuth } from './auth';
 import type { Product, Entitlement, TrainingSession, TrainingWeek, WorkoutCompletion, PlanActivation } from './types';
 import { isExpired, isLivePlan } from './plans';
 
+// Every page that shows session completion (the dashboard's "today" card, a plan's week
+// list, etc.) calls useCompletions() independently, each with its own local state. Without
+// this, marking a session done on one page leaves every other mounted page showing the old,
+// stale status until a full reload. This tiny pub/sub lets each instance broadcast a change
+// so every other instance can patch its own state immediately, with no refetch needed.
+type CompletionsListener = (sessionId: string, row: WorkoutCompletion | null) => void;
+const completionsListeners = new Set<CompletionsListener>();
+function broadcastCompletionChange(sessionId: string, row: WorkoutCompletion | null) {
+  for (const listener of completionsListeners) listener(sessionId, row);
+}
+
 export function useEntitlements() {
   const { user } = useAuth();
   const [entitlements, setEntitlements] = useState<Entitlement[]>([]);
@@ -229,6 +240,25 @@ export function useCompletions(userId: string | null) {
 
   useEffect(() => { load(); }, [load]);
 
+  // Listen for completion changes made by other mounted instances of this hook (e.g. the
+  // dashboard's "today" card and a plan's week page both have their own copy of this state)
+  // so this instance stays in sync without needing a refetch.
+  useEffect(() => {
+    const listener: CompletionsListener = (sessionId, row) => {
+      setCompletions((m) => {
+        if (row === null) {
+          if (!(sessionId in m)) return m;
+          const next = { ...m };
+          delete next[sessionId];
+          return next;
+        }
+        return { ...m, [sessionId]: row };
+      });
+    };
+    completionsListeners.add(listener);
+    return () => { completionsListeners.delete(listener); };
+  }, []);
+
   // Optimistic toggle: update local state immediately, then persist.
   // On failure, roll back to the previous value and return false.
   const toggle = useCallback(async (sessionId: string): Promise<boolean> => {
@@ -251,6 +281,7 @@ export function useCompletions(userId: string | null) {
       };
     }
     setCompletions((m) => ({ ...m, [sessionId]: optimistic }));
+    broadcastCompletionChange(sessionId, optimistic);
     try {
       if (prev) {
         const { error } = await supabase
@@ -268,6 +299,7 @@ export function useCompletions(userId: string | null) {
         if (data) {
           const real = data as unknown as WorkoutCompletion;
           setCompletions((m) => (m[sessionId]?.id === optimistic.id ? { ...m, [sessionId]: real } : m));
+          broadcastCompletionChange(sessionId, real);
         }
       }
       return true;
@@ -278,6 +310,7 @@ export function useCompletions(userId: string | null) {
         if (prev) next[sessionId] = prev; else delete next[sessionId];
         return next;
       });
+      broadcastCompletionChange(sessionId, prev ?? null);
       return false;
     }
   }, [userId, completions]);
