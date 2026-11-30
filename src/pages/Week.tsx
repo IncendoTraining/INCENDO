@@ -4,6 +4,7 @@ import { ArrowLeft, CheckCircle2, Circle, Clock, FileText, HelpCircle, Lightbulb
 import { useEntitlements, useProduct, usePlanActivations } from '@/lib/hooks';
 import { usePlanProgress } from '@/lib/planProgress';
 import { canAccessPlan } from '@/lib/plans';
+import { useAuth } from '@/lib/auth';
 import { Card, Spinner, EmptyState } from '@/components/ui';
 import { SPORT_META } from '@/components/sports';
 import { DAY_NAMES_FULL, formatDuration, classNames } from '@/lib/format';
@@ -16,7 +17,8 @@ export function WeekPage() {
   const productId = searchParams.get('product') ?? activations.find((a) => !a.is_completed)?.product_id ?? null;
   const { product, loading: prodLoading } = useProduct(productId);
   const { entitlements, loading: entLoading } = useEntitlements();
-  const unlocked = !!product && canAccessPlan(product, entitlements);
+  const { user } = useAuth();
+  const unlocked = !!product && canAccessPlan(product, entitlements, !!user);
   const progress = usePlanProgress(unlocked ? product : null);
   const [pending, setPending] = useState<Record<string, true>>({});
   const [toggleError, setToggleError] = useState('');

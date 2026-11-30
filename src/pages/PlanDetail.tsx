@@ -26,7 +26,7 @@ export function PlanDetailPage() {
   const { user } = useAuth();
   const { product, loading } = useProduct(productId ?? null);
   const { entitlements, loading: entLoading, reload: reloadEntitlements } = useEntitlements();
-  const unlocked = !!product && canAccessPlan(product, entitlements);
+  const unlocked = !!product && canAccessPlan(product, entitlements, !!user);
   const progress = usePlanProgress(unlocked ? product : null);
   const { redeem } = useRedeemPlan();
   const [params, setParams] = useSearchParams();

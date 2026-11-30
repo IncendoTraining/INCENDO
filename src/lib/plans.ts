@@ -12,8 +12,14 @@ export function isExpired(e: Pick<Entitlement, 'expires_at'>): boolean {
   return !!e.expires_at && new Date(e.expires_at).getTime() <= Date.now();
 }
 
-export function canAccessPlan(p: Product, entitlements: Entitlement[]): boolean {
-  return isLivePlan(p) && (isFreePlan(p) || entitlements.some((e) => e.product_id === p.id && !isExpired(e)));
+// Free plans are only readable once someone has a free account — logged-out visitors still
+// see the plan's marketing page (title, summary, "create a free account" prompt) but not the
+// actual guide/PDF content, same as a paid plan they haven't bought. `hasUser` tells us whether
+// the visitor is signed in at all; it's irrelevant for paid plans, which gate on entitlements.
+export function canAccessPlan(p: Product, entitlements: Entitlement[], hasUser: boolean): boolean {
+  if (!isLivePlan(p)) return false;
+  if (isFreePlan(p)) return hasUser;
+  return entitlements.some((e) => e.product_id === p.id && !isExpired(e));
 }
 
 export function priceLabel(p: Product): string {

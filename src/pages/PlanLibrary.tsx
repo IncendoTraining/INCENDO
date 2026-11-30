@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Library } from 'lucide-react';
 import { useEntitlements, usePlanActivations, useProducts } from '@/lib/hooks';
 import { canAccessPlan } from '@/lib/plans';
+import { useAuth } from '@/lib/auth';
 import { Spinner, EmptyState, PageHeader, CategoryFilter } from '@/components/ui';
 import { PlanCarousel } from '@/components/PlanCarousel';
 import { PlanFaq } from '@/components/PlanFaq';
@@ -10,6 +11,7 @@ export function PlanLibraryPage() {
   const { products, loading } = useProducts();
   const { activations, loading: actLoading } = usePlanActivations();
   const { entitlements, loading: entLoading } = useEntitlements();
+  const { user } = useAuth();
   const [category, setCategory] = useState('All');
 
   const categories = useMemo(() => {
@@ -51,7 +53,7 @@ export function PlanLibraryPage() {
             <PlanCarousel
               products={filtered}
               activations={activations}
-              isUnlocked={(p) => canAccessPlan(p, entitlements)}
+              isUnlocked={(p) => canAccessPlan(p, entitlements, !!user)}
             />
           ) : (
             <p className="text-sm text-ink-700">No plans in this category yet.</p>

@@ -2,6 +2,7 @@ import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, AlertCircle, FileText } from 'lucide-react';
 import { useEntitlements, useProduct } from '@/lib/hooks';
 import { canAccessPlan } from '@/lib/plans';
+import { useAuth } from '@/lib/auth';
 import { EmptyState, Spinner } from '@/components/ui';
 import { PdfGuideViewer } from '@/components/PdfGuideViewer';
 
@@ -9,10 +10,11 @@ export function PdfViewerPage() {
   const { productId } = useParams<{ productId: string }>();
   const { product, loading } = useProduct(productId ?? null);
   const { entitlements, loading: entLoading } = useEntitlements();
+  const { user } = useAuth();
 
   if (loading || entLoading) return <div className="surface-page"><Spinner className="h-32" /></div>;
 
-  if (!product || !canAccessPlan(product, entitlements)) {
+  if (!product || !canAccessPlan(product, entitlements, !!user)) {
     return (
       <div className="surface-page">
         <EmptyState

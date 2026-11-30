@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight, CheckCircle2, LogOut, Trophy } from 'lucide-reac
 import { useEntitlements, useProduct } from '@/lib/hooks';
 import { usePlanProgress } from '@/lib/planProgress';
 import { canAccessPlan } from '@/lib/plans';
+import { useAuth } from '@/lib/auth';
 import { Card, Spinner } from '@/components/ui';
 import { PlanDisclaimer } from '@/components/PlanGuidance';
 import { ExitPlanModal } from '@/components/ExitPlanModal';
@@ -12,7 +13,8 @@ export function PlanCompletePage() {
   const { productId } = useParams<{ productId: string }>();
   const { product, loading } = useProduct(productId ?? null);
   const { entitlements, loading: entLoading } = useEntitlements();
-  const unlocked = !!product && canAccessPlan(product, entitlements);
+  const { user } = useAuth();
+  const unlocked = !!product && canAccessPlan(product, entitlements, !!user);
   const progress = usePlanProgress(unlocked ? product : null);
   const navigate = useNavigate();
   const [confirmExit, setConfirmExit] = useState(false);
