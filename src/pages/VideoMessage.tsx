@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Mail, Timer, Video } from 'lucide-react';
 import { Badge, Card } from '@/components/ui';
@@ -25,6 +26,16 @@ export function VideoMessagePage() {
   const [params, setParams] = useSearchParams();
   const { items, reload } = useMyVideoRequests(user?.id);
   const { state: paymentState, dismiss: dismissPayment } = usePaymentReturn(params.get('payment'), params.get('order'), reload);
+
+  // Yoco's redirect lands back on this same URL, and the browser can restore whatever
+  // scroll position was last on it (likely down near the request form, since that's what
+  // the visitor was filling in before checkout) — easy to miss the payment banner, which
+  // sits well above the form. Jump to the top as soon as we're confirming the payment.
+  useEffect(() => {
+    if (paymentState === 'confirming' || paymentState === 'paid') {
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
+    }
+  }, [paymentState]);
 
   return (
     <div className="surface-page max-w-3xl space-y-8">
