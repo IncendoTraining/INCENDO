@@ -864,7 +864,8 @@ function EnquiriesTab() {
       .eq('id', id);
     setBusy(false);
     if (error) {
-      setReplyError('Could not save your answer. Please try again.');
+      console.error('Save answer failed:', error);
+      setReplyError(`Could not save your answer: ${error.message}`);
       return;
     }
     setReplySaved(true);
