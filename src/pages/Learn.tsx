@@ -4,7 +4,7 @@ import {
   GraduationCap, Search, PlayCircle, FileText, Lightbulb, ChevronRight,
 } from 'lucide-react';
 import { Card, Spinner, EmptyState, PageHeader, Badge, CategoryFilter } from '@/components/ui';
-import { TipCarousel } from '@/components/TipCarousel';
+import { TipCard } from '@/components/TipCard';
 import { useEducationalContent } from '@/lib/learnHooks';
 import { youtubeId, type EducationalContentType, type EducationalContent } from '@/lib/learn';
 import { classNames } from '@/lib/format';
@@ -25,17 +25,14 @@ export function LearnPage() {
   const videos = useMemo(() => items.filter((i) => i.content_type === 'video'), [items]);
   const articles = useMemo(() => items.filter((i) => i.content_type === 'article'), [items]);
 
-  const [tipCategory, setTipCategory] = useState('All');
-
-  const tipCategories = useMemo(() => {
-    const used = Array.from(new Set(tips.map((i) => i.category).filter(Boolean)));
-    return ['All', ...used.sort((a, b) => a.localeCompare(b))];
+  // One tip a day, the same one for everyone: pick by day-of-year modulo tip count
+  // rather than at random, so it doesn't change on every page load or refresh.
+  const tipOfTheDay = useMemo(() => {
+    if (tips.length === 0) return null;
+    const start = new Date(new Date().getFullYear(), 0, 0);
+    const dayOfYear = Math.floor((Date.now() - start.getTime()) / 86_400_000);
+    return tips[dayOfYear % tips.length];
   }, [tips]);
-
-  const filteredTips = useMemo(
-    () => (tipCategory === 'All' ? tips : tips.filter((t) => t.category === tipCategory)),
-    [tips, tipCategory],
-  );
 
   const categories = useMemo(() => {
     const used = Array.from(new Set(items.map((i) => i.category).filter(Boolean)));
@@ -87,20 +84,11 @@ export function LearnPage() {
         </Link>
       )}
 
-      {/* Quick tips */}
-      {tips.length > 0 && (
+      {/* Tip of the day */}
+      {tipOfTheDay && (
         <section className="animate-fade-in">
-          <h2 className="text-xl font-bold mb-4">Quick tips</h2>
-          {tipCategories.length > 2 && (
-            <div className="mb-4">
-              <CategoryFilter label="Category" value={tipCategory} onChange={setTipCategory} options={tipCategories} />
-            </div>
-          )}
-          {filteredTips.length > 0 ? (
-            <TipCarousel tips={filteredTips} />
-          ) : (
-            <p className="text-sm text-ink-700">No tips in this category yet.</p>
-          )}
+          <h2 className="text-xl font-bold mb-4">Tip of the day</h2>
+          <TipCard tip={tipOfTheDay} />
         </section>
       )}
 

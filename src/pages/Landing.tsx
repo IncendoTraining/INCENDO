@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, Flame, GraduationCap, Timer, Dumbbell, MessageCircleQuestion, Video, CalendarDays, CheckCircle2 } from 'lucide-react';
+import { ArrowRight, Flame, GraduationCap, Timer, Dumbbell, MessageCircleQuestion, Video, CalendarDays, CheckCircle2, Mail } from 'lucide-react';
 import { Logo } from '@/components/Logo';
 import { Card } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
@@ -198,7 +198,43 @@ export function LandingPage() {
               )}
             </div>
           )}
+
+          {/* 1:1 coaching */}
+          <div className="max-w-6xl mx-auto mt-12 lg:mt-16">
+            <CoachingTeaser />
+          </div>
         </main>
+      </div>
+    </div>
+  );
+}
+
+// Landing-page variant of the dashboard's coaching enquiry card: same pitch and email
+// flow, but with generic placeholder prompts since a visitor here has no name or
+// current plan on file yet.
+function CoachingTeaser() {
+  return (
+    <div className="relative overflow-hidden rounded-3xl border border-incendo-200 bg-gradient-to-br from-incendo-50 via-white to-white p-6 sm:p-8 animate-fade-in">
+      <div className="absolute inset-0 bg-[radial-gradient(70%_60%_at_100%_0%,rgba(255,87,87,0.12),transparent_60%)]" />
+      <div className="absolute -right-12 -bottom-16 h-48 w-48 rounded-full border-[16px] border-incendo-500/10" />
+      <div className="relative">
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-incendo-600">1:1 Coaching</p>
+        <h3 className="mt-2 font-display text-2xl sm:text-3xl font-extrabold uppercase leading-tight text-balance text-ink-950">
+          Looking for a coach?
+        </h3>
+        <p className="mt-3 text-sm sm:text-base text-ink-800 leading-relaxed max-w-xl">
+          Get training built around you, your race and your life, with Henri in your corner. Send a
+          quick email and tell him your goal, and he'll get back to you personally.
+        </p>
+        <div className="mt-6">
+          <a
+            href={`mailto:info@incendocoaching.com?subject=${encodeURIComponent('1:1 Coaching Enquiry')}`}
+            className="btn-primary group"
+          >
+            <Mail className="h-4 w-4" /> Email Henri
+            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+          </a>
+        </div>
       </div>
     </div>
   );
