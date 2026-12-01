@@ -76,8 +76,10 @@ export function AccountPage() {
   };
 
   const handleSignOut = async () => {
-    await signOut();
+    // Navigate away from this RequireAuth-gated page first — clearing the session
+    // while still on it would make it redirect to /signup before we get to '/'.
     navigate('/');
+    await signOut();
   };
 
   return (

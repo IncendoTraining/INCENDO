@@ -53,8 +53,10 @@ export function AppLayout({ children }: { children: ReactNode }) {
     location.pathname === to || location.pathname.startsWith(to + '/');
 
   const handleSignOut = async () => {
-    await signOut();
+    // Navigate away from any RequireAuth-gated route first — clearing the session
+    // while still on one would make it redirect to /signup before we get to '/'.
     navigate('/');
+    await signOut();
   };
 
   return (
