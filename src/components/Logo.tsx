@@ -3,8 +3,8 @@ const LOGO_SRC = '/assets/images/incendo-logo.webp';
 // leaving the browser to infer them from the rendered CSS size) stops some mobile
 // browsers from using a soft/low-quality downscale before layout settles, which
 // showed up as a slightly blurred logo on first paint.
-const LOGO_WIDTH = 1994;
-const LOGO_HEIGHT = 620;
+const LOGO_WIDTH = 3106;
+const LOGO_HEIGHT = 1124;
 
 interface LogoProps {
   className?: string;
