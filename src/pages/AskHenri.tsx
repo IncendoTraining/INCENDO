@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { Send, MessageCircleQuestion, CalendarCheck, CheckCircle2, ExternalLink, X, Gift, UserPlus } from 'lucide-react';
+import { Send, MessageCircleQuestion, CalendarCheck, CheckCircle2, ExternalLink, X, Gift, UserPlus, Lock } from 'lucide-react';
 import { Card, PageHeader, ErrorBanner, Spinner, Badge } from '@/components/ui';
 import { SUPABASE_URL } from '@/lib/supabase';
 import { useAuth } from '@/lib/auth';
@@ -56,6 +56,45 @@ const PURCHASE_MESSAGES = {
   pending: { tone: 'warning' as const, title: 'Payment is still being confirmed', text: 'Your questions will be added as soon as Yoco confirms the payment. Refresh this page in a minute. If they do not appear, email info@incendocoaching.com.' },
 };
 
+// A logged-out visitor can't actually send a question (the form is locked until they create a
+// free account), but they may still have typed a subject/message to see what it looks like, or
+// started filling it in before realising they need an account. Rather than let that vanish on
+// the signup round trip, stash it here and restore it once they land back on this page signed in.
+const DRAFT_KEY = 'incendo:ask-henri-draft';
+
+interface AskHenriDraft {
+  name: string;
+  email: string;
+  category: string;
+  subject: string;
+  message: string;
+}
+
+function saveDraft(draft: AskHenriDraft) {
+  try {
+    sessionStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+  } catch {
+    // Best-effort only — losing the draft is no worse than today's behaviour.
+  }
+}
+
+function loadDraft(): AskHenriDraft | null {
+  try {
+    const raw = sessionStorage.getItem(DRAFT_KEY);
+    return raw ? (JSON.parse(raw) as AskHenriDraft) : null;
+  } catch {
+    return null;
+  }
+}
+
+function clearDraft() {
+  try {
+    sessionStorage.removeItem(DRAFT_KEY);
+  } catch {
+    // Ignore.
+  }
+}
+
 export function AskHenriPage() {
   const { user, profile } = useAuth();
   const navigate = useNavigate();
@@ -84,16 +123,38 @@ export function AskHenriPage() {
   const [error, setError] = useState('');
   const [sent, setSent] = useState(false);
 
+  // Restore a draft left before a signup round trip (see handleCreateAccount below). Runs once
+  // a signed-in user is available, so it fires right after landing back here post-signup.
+  useEffect(() => {
+    if (!user) return;
+    const draft = loadDraft();
+    if (!draft) return;
+    setSubject(draft.subject);
+    setCategory(draft.category);
+    setMessage(draft.message);
+    if (draft.name) setName(draft.name);
+    clearDraft();
+    // Only ever want to apply a pending draft once, right after user becomes available.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user]);
+
   const canAsk = hasQuestionAvailable(credits);
   const remaining = MAX_QUESTION_CHARS - message.length;
+
+  // Logged-out visitors can't type into the form (see the lock overlay below), so this only
+  // fires from the "Create Free Account" button. Save whatever they'd started — in practice
+  // usually nothing yet, but this covers the field values already present, e.g. a prefilled
+  // name — then send them to signup, landing back here afterwards via the `from` state.
+  const handleCreateAccount = () => {
+    saveDraft({ name, email, category, subject, message });
+    navigate('/signup', { state: { from: '/ask-henri' } });
+  };
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
     if (!user) {
-      // Logged-out visitor: never call the sign-in-required RPC. Send them to create a
-      // free account instead (their first question is free), landing back here after.
-      navigate('/signup', { state: { from: '/ask-henri' } });
+      handleCreateAccount();
       return;
     }
     if (!name.trim() || !email.trim() || !subject.trim() || !message.trim()) {
@@ -218,77 +279,103 @@ export function AskHenriPage() {
                   </div>
                 </div>
               )}
-            <form className="space-y-4" onSubmit={submit}>
-              <div className="grid sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="label" htmlFor="ah-name">Name</label>
-                  <input
-                    id="ah-name"
-                    name="name"
-                    autoComplete="name"
-                    maxLength={MAX_NAME}
-                    className="input"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    placeholder="Your name"
+            <form className="space-y-4" onSubmit={submit} aria-disabled={!user}>
+              {/*
+                Logged-out visitors can see the form so they know what to expect, but the fields
+                are locked (disabled, not just styled) so nothing can be typed and then lost on
+                the signup round trip. A transparent overlay button sits on top so a click or tap
+                anywhere on the form starts account creation instead of landing in a dead field.
+              */}
+              <div className="relative">
+                {!user && (
+                  <button
+                    type="button"
+                    onClick={handleCreateAccount}
+                    aria-label="Create a free account to write your question"
+                    className="absolute inset-0 z-10 cursor-pointer rounded-xl"
                   />
-                </div>
-                <div>
-                  <label className="label" htmlFor="ah-email">Email address</label>
-                  <input
-                    id="ah-email"
-                    name="email"
-                    type="email"
-                    autoComplete="email"
-                    maxLength={MAX_EMAIL}
-                    className="input"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="you@example.com"
-                  />
-                </div>
-              </div>
-              <div>
-                <label className="label" htmlFor="ah-category">Topic</label>
-                <select
-                  id="ah-category"
-                  className="input"
-                  value={category}
-                  onChange={(e) => setCategory(e.target.value)}
-                >
-                  {ENQUIRY_CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
-                </select>
-              </div>
-              <div>
-                <label className="label" htmlFor="ah-subject">Subject</label>
-                <input
-                  id="ah-subject"
-                  maxLength={MAX_SUBJECT}
-                  className="input"
-                  value={subject}
-                  onChange={(e) => setSubject(e.target.value)}
-                  placeholder="e.g. Structuring my race week"
-                />
-              </div>
-              <div>
-                <div className="flex items-baseline justify-between gap-2">
-                  <label className="label" htmlFor="ah-message">Your question</label>
-                  <span className={classNames('text-xs tabular-nums', remaining <= 50 ? 'text-warning-600 font-semibold' : 'text-ink-600')} aria-live="polite">
-                    {remaining} characters left
-                  </span>
-                </div>
-                <textarea
-                  id="ah-message"
-                  maxLength={MAX_QUESTION_CHARS}
-                  className="input min-h-[140px]"
-                  value={message}
-                  onChange={(e) => setMessage(e.target.value)}
-                  placeholder="Ask one clear question. Add any key context, like your race, distance or current training."
-                />
-                <p className="mt-1.5 text-xs text-ink-600">One question per message, up to {MAX_QUESTION_CHARS} characters, so Henri can give you a focused answer.</p>
+                )}
+                <fieldset disabled={!user} className="space-y-4 disabled:opacity-60">
+                  <div className="grid sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="label" htmlFor="ah-name">Name</label>
+                      <input
+                        id="ah-name"
+                        name="name"
+                        autoComplete="name"
+                        maxLength={MAX_NAME}
+                        className="input disabled:cursor-not-allowed"
+                        value={name}
+                        onChange={(e) => setName(e.target.value)}
+                        placeholder="Your name"
+                      />
+                    </div>
+                    <div>
+                      <label className="label" htmlFor="ah-email">Email address</label>
+                      <input
+                        id="ah-email"
+                        name="email"
+                        type="email"
+                        autoComplete="email"
+                        maxLength={MAX_EMAIL}
+                        className="input disabled:cursor-not-allowed"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        placeholder="you@example.com"
+                      />
+                    </div>
+                  </div>
+                  <div>
+                    <label className="label" htmlFor="ah-category">Topic</label>
+                    <select
+                      id="ah-category"
+                      className="input disabled:cursor-not-allowed"
+                      value={category}
+                      onChange={(e) => setCategory(e.target.value)}
+                    >
+                      {ENQUIRY_CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="label" htmlFor="ah-subject">Subject</label>
+                    <input
+                      id="ah-subject"
+                      maxLength={MAX_SUBJECT}
+                      className="input disabled:cursor-not-allowed"
+                      value={subject}
+                      onChange={(e) => setSubject(e.target.value)}
+                      placeholder="e.g. Structuring my race week"
+                    />
+                  </div>
+                  <div>
+                    <div className="flex items-baseline justify-between gap-2">
+                      <label className="label flex items-center gap-1.5" htmlFor="ah-message">
+                        Your question
+                        {!user && <Lock className="h-3.5 w-3.5 text-ink-500" aria-hidden="true" />}
+                      </label>
+                      <span className={classNames('text-xs tabular-nums', remaining <= 50 ? 'text-warning-600 font-semibold' : 'text-ink-600')} aria-live="polite">
+                        {remaining} characters left
+                      </span>
+                    </div>
+                    <textarea
+                      id="ah-message"
+                      maxLength={MAX_QUESTION_CHARS}
+                      className="input min-h-[140px] disabled:cursor-not-allowed"
+                      value={message}
+                      onChange={(e) => setMessage(e.target.value)}
+                      placeholder={user ? 'Ask one clear question. Add any key context, like your race, distance or current training.' : 'Create a free account to write your question here.'}
+                    />
+                    <p className="mt-1.5 text-xs text-ink-600">One question per message, up to {MAX_QUESTION_CHARS} characters, so Henri can give you a focused answer.</p>
+                  </div>
+                </fieldset>
               </div>
               {error && <ErrorBanner message={error} />}
-              <button type="submit" className="btn-primary w-full sm:w-auto" disabled={busy || (!!user && !canAsk)}>
+              <button
+                type={user ? 'submit' : 'button'}
+                onClick={user ? undefined : handleCreateAccount}
+                className="btn-primary w-full sm:w-auto"
+                disabled={busy || (!!user && !canAsk)}
+              >
                 {busy
                   ? <Spinner className="h-5" />
                   : !user
