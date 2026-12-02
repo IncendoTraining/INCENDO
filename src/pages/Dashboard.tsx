@@ -59,9 +59,9 @@ export function DashboardPage() {
           alt=""
           aria-hidden="true"
           className={classNames(
-            // Shifted left (from -right-4 to right-10) so the flame's rightmost points stay
-            // inside the card instead of being cropped off the edge.
-            'absolute right-10 -bottom-6 h-36 w-auto select-none transition-colors duration-700',
+            // Nudged right from right-10 back toward the edge, while still keeping the
+            // flame's rightmost points inside the card instead of cropped off.
+            'absolute right-6 -bottom-6 h-36 w-auto select-none transition-colors duration-700',
             unseenAnswers > 0
               // Lit up: constant brand coral, no pulse — a steady signal, not a flashing one.
               ? 'opacity-80 [filter:invert(56%)_sepia(90%)_saturate(2000%)_hue-rotate(324deg)_brightness(1.05)]'
