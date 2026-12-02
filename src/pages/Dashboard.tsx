@@ -55,18 +55,17 @@ export function DashboardPage() {
       {/* Welcome */}
       <div className="animate-fade-in relative overflow-hidden rounded-3xl border border-incendo-200 bg-gradient-to-br from-incendo-50 via-white to-white p-6 sm:p-8">
         <img
-          src="/assets/images/flame-mark-white.png"
+          // Resting: plain grey/ink watermark. Lit (unseen reply): a pre-tinted asset in the
+          // exact brand dark red (#e03e3e) — a real recolored PNG rather than a CSS filter
+          // approximation, since filters drifted off-hue (came out orange, not red) earlier.
+          src={unseenAnswers > 0 ? '/assets/images/flame-mark-darkred.png' : '/assets/images/flame-mark-white.png'}
           alt=""
           aria-hidden="true"
           className={classNames(
-            'absolute right-6 -bottom-6 h-36 w-auto select-none transition-colors duration-700',
+            'absolute right-6 -bottom-6 h-36 w-auto select-none transition-opacity duration-700',
             unseenAnswers > 0
-              // Lit up: constant brand coral, no pulse — a steady signal, not a flashing one.
-              ? 'opacity-80 [filter:invert(56%)_sepia(90%)_saturate(2000%)_hue-rotate(324deg)_brightness(1.05)]'
-              // Resting: same brand coral as the "Find the plan for you" watermark below
-              // (text-incendo-500/[0.07]), just applied via filter since this is a raster
-              // image rather than a tintable icon — same color, same 7% opacity.
-              : 'opacity-[0.07] [filter:invert(56%)_sepia(90%)_saturate(2000%)_hue-rotate(324deg)_brightness(1.05)]',
+              ? 'opacity-70'
+              : 'opacity-[0.12] [filter:invert(70%)_brightness(0.9)]',
           )}
         />
         <p className="relative text-xs font-semibold uppercase tracking-wide text-incendo-600">{today}</p>
