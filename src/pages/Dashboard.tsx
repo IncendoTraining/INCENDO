@@ -59,12 +59,16 @@ export function DashboardPage() {
           alt=""
           aria-hidden="true"
           className={classNames(
-            'absolute -right-4 -bottom-6 h-36 w-auto select-none transition-all duration-700',
+            // Shifted left (from -right-4 to right-10) so the flame's rightmost points stay
+            // inside the card instead of being cropped off the edge.
+            'absolute right-10 -bottom-6 h-36 w-auto select-none transition-colors duration-700',
             unseenAnswers > 0
-              // Lit up: bright coral, higher opacity, gentle pulse — draws the eye to the notification.
-              ? 'opacity-70 animate-pulse [filter:invert(56%)_sepia(90%)_saturate(2000%)_hue-rotate(324deg)_brightness(1.05)]'
-              // Resting: faint, dark red, just enough texture.
-              : 'opacity-[0.07] [filter:invert(23%)_sepia(84%)_saturate(3000%)_hue-rotate(345deg)]',
+              // Lit up: constant brand coral, no pulse — a steady signal, not a flashing one.
+              ? 'opacity-80 [filter:invert(56%)_sepia(90%)_saturate(2000%)_hue-rotate(324deg)_brightness(1.05)]'
+              // Resting: the source image is solid white, which has no contrast against this
+              // light card no matter the opacity — so it's tinted a neutral grey/ink instead,
+              // just visible as texture without competing with the coral "lit" state.
+              : 'opacity-[0.12] [filter:invert(70%)_brightness(0.9)]',
           )}
         />
         <p className="relative text-xs font-semibold uppercase tracking-wide text-incendo-600">{today}</p>
@@ -72,7 +76,7 @@ export function DashboardPage() {
         <h1 className="relative text-3xl sm:text-4xl font-extrabold mt-0.5 text-ink-950">{firstName}</h1>
         {unseenAnswers > 0 && (
           <Link
-            to="/ask-henri"
+            to="/account"
             className="relative mt-3 inline-flex items-center gap-2 rounded-full border border-incendo-200 bg-white px-3.5 py-1.5 text-sm font-semibold text-incendo-700 shadow-sm transition-colors hover:bg-incendo-50"
           >
             <MessageCircleQuestion className="h-4 w-4" />
