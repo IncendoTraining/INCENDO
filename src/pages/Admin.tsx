@@ -20,7 +20,7 @@ import { VideoRequestsTab } from '@/components/AdminVideoRequests';
 type Tab = 'products' | 'codes' | 'payments' | 'customers' | 'library' | 'enquiries' | 'videos' | 'content';
 
 export function AdminPage() {
-  const [tab, setTab] = useState<Tab>('products');
+  const [tab, setTab] = useState<Tab>('enquiries');
 
   return (
     <div className="surface-page space-y-6">
