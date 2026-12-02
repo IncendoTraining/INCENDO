@@ -13,25 +13,6 @@ import {
 import { Logo } from './Logo';
 import { useAuth } from '@/lib/auth';
 import { classNames } from '@/lib/format';
-import { useMyQuestions, hasUnseenAnswer } from '@/lib/askHenri';
-
-// Small flame-mark badge used to flag a new Henri answer on the profile icon.
-// Swaps automatically to a plain dot if the transparent flame asset isn't in
-// public/assets/images yet, so nothing breaks before that file is added.
-function NotificationBadge({ className }: { className?: string }) {
-  const [imgOk, setImgOk] = useState(true);
-  return imgOk ? (
-    <img
-      src="/assets/images/incendo-flame-badge.png"
-      alt=""
-      aria-label="New answer from Henri"
-      className={classNames('absolute h-3.5 w-3.5 drop-shadow-sm', className)}
-      onError={() => setImgOk(false)}
-    />
-  ) : (
-    <span className={classNames('absolute h-2 w-2 rounded-full bg-incendo-500', className)} aria-label="New answer from Henri" />
-  );
-}
 
 const NAV = [
   { to: '/dashboard', label: 'Home', icon: Home },
@@ -46,8 +27,6 @@ export function AppLayout({ children }: { children: ReactNode }) {
   const location = useLocation();
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
-  const { questions: myQuestions } = useMyQuestions(user?.id);
-  const hasNewAnswer = hasUnseenAnswer(myQuestions);
 
   const isActive = (to: string) =>
     location.pathname === to || location.pathname.startsWith(to + '/');
@@ -98,10 +77,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
                 isActive('/account') ? 'bg-ink-100 text-ink-950' : 'text-ink-800 hover:text-ink-950 hover:bg-ink-100'
               )}
             >
-              <span className="relative">
-                <UserIcon className="h-4 w-4" />
-                {hasNewAnswer && <NotificationBadge className="-top-1 -right-1" />}
-              </span>
+              <UserIcon className="h-4 w-4" />
               <span className="max-w-[120px] truncate">
                 {profile?.first_name || profile?.email || 'Account'}
               </span>
@@ -119,7 +95,6 @@ export function AppLayout({ children }: { children: ReactNode }) {
               aria-label="Toggle account menu"
             >
               <UserIcon className="h-5 w-5" />
-              {hasNewAnswer && <NotificationBadge className="top-0 right-0" />}
             </button>
           </div>
         </div>
@@ -133,10 +108,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
                 onClick={() => setMenuOpen(false)}
                 className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-ink-800 hover:bg-ink-100"
               >
-                <span className="relative">
-                  <UserIcon className="h-4 w-4" />
-                  {hasNewAnswer && <NotificationBadge className="-top-1 -right-2.5" />}
-                </span>
+                <UserIcon className="h-4 w-4" />
                 {profile?.first_name || 'Account'} — profile & settings
               </Link>
               {isAdmin && (
