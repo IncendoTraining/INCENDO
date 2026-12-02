@@ -59,9 +59,7 @@ export function DashboardPage() {
           alt=""
           aria-hidden="true"
           className={classNames(
-            // Matches the bleed-off-the-edge positioning the "Find the plan for you" card
-            // below uses for its own watermark icon (-right-6 -bottom-6).
-            'absolute -right-6 -bottom-6 h-36 w-auto select-none transition-colors duration-700',
+            'absolute right-6 -bottom-6 h-36 w-auto select-none transition-colors duration-700',
             unseenAnswers > 0
               // Lit up: constant brand coral, no pulse — a steady signal, not a flashing one.
               ? 'opacity-80 [filter:invert(56%)_sepia(90%)_saturate(2000%)_hue-rotate(324deg)_brightness(1.05)]'
