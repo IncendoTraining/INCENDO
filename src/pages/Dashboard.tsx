@@ -59,16 +59,16 @@ export function DashboardPage() {
           alt=""
           aria-hidden="true"
           className={classNames(
-            // Nudged right from right-10 back toward the edge, while still keeping the
-            // flame's rightmost points inside the card instead of cropped off.
-            'absolute right-6 -bottom-6 h-36 w-auto select-none transition-colors duration-700',
+            // Matches the bleed-off-the-edge positioning the "Find the plan for you" card
+            // below uses for its own watermark icon (-right-6 -bottom-6).
+            'absolute -right-6 -bottom-6 h-36 w-auto select-none transition-colors duration-700',
             unseenAnswers > 0
               // Lit up: constant brand coral, no pulse — a steady signal, not a flashing one.
               ? 'opacity-80 [filter:invert(56%)_sepia(90%)_saturate(2000%)_hue-rotate(324deg)_brightness(1.05)]'
-              // Resting: the source image is solid white, which has no contrast against this
-              // light card no matter the opacity — so it's tinted a neutral grey/ink instead,
-              // just visible as texture without competing with the coral "lit" state.
-              : 'opacity-[0.12] [filter:invert(70%)_brightness(0.9)]',
+              // Resting: same brand coral as the "Find the plan for you" watermark below
+              // (text-incendo-500/[0.07]), just applied via filter since this is a raster
+              // image rather than a tintable icon — same color, same 7% opacity.
+              : 'opacity-[0.07] [filter:invert(56%)_sepia(90%)_saturate(2000%)_hue-rotate(324deg)_brightness(1.05)]',
           )}
         />
         <p className="relative text-xs font-semibold uppercase tracking-wide text-incendo-600">{today}</p>
