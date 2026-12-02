@@ -43,6 +43,7 @@ export function DashboardPage() {
   const dayOfYear = Math.floor((Date.now() - new Date(new Date().getFullYear(), 0, 0).getTime()) / 86400000);
   const dailyTip = tips.length > 0 ? tips[dayOfYear % tips.length] : null;
   const fullName = [profile?.first_name, profile?.last_name].filter(Boolean).join(' ') || '[your name]';
+  const currentPlan = activations.find((a) => !a.is_completed && a.product)?.product?.name ?? null;
   const unseenAnswers = questions.filter((q) => !!q.answer && !q.answer_seen_at).length;
 
   const hour = new Date().getHours();
