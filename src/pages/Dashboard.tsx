@@ -9,6 +9,7 @@ import {
   Lightbulb,
   FileText,
   Dumbbell,
+  Flame,
 } from 'lucide-react';
 import { useAuth } from '@/lib/auth';
 import { usePlanActivations } from '@/lib/hooks';
@@ -42,12 +43,24 @@ export function DashboardPage() {
   const fullName = [profile?.first_name, profile?.last_name].filter(Boolean).join(' ') || '[your name]';
   const currentPlan = activations.find((a) => !a.is_completed && a.product)?.product?.name ?? null;
 
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
+  const today = new Date().toLocaleDateString('en-ZA', { weekday: 'long', day: 'numeric', month: 'long' });
+  const welcomeLine = currentPlan
+    ? `Here's today's session for ${currentPlan}.`
+    : "Let's get you started on a plan today.";
+
   return (
     <div className="surface-page space-y-10">
       {/* Welcome */}
-      <div className="animate-fade-in">
-        <p className="text-sm text-ink-600">Welcome back,</p>
+      <div className="animate-fade-in relative overflow-hidden rounded-3xl bg-gradient-to-br from-incendo-600 to-incendo-700 px-6 py-7 sm:px-8 sm:py-9 text-white shadow-lg">
+        <Flame className="absolute -right-4 -bottom-6 h-32 w-32 text-white/10" aria-hidden="true" />
+        <p className="text-xs font-semibold uppercase tracking-wide text-white/70">{today}</p>
+        <div className="mt-1.5 flex items-center gap-2">
+          <p className="text-base sm:text-lg text-white/90">{greeting},</p>
+        </div>
         <h1 className="text-3xl sm:text-4xl font-extrabold mt-0.5">{firstName}</h1>
+        <p className="mt-2 text-sm sm:text-base text-white/85 max-w-md">{welcomeLine}</p>
       </div>
 
       <InstallAppBanner />
