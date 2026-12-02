@@ -31,13 +31,13 @@ export function AdminPage() {
 
       <div className="flex gap-1 overflow-x-auto scrollbar-thin">
         {([
-          { key: 'products', label: 'Training Plans', icon: Package },
-          { key: 'codes', label: 'Access Codes', icon: KeyRound },
-          { key: 'payments', label: 'Payments', icon: CreditCard },
-          { key: 'customers', label: 'Customers', icon: Users },
-          { key: 'library', label: 'Learn Library', icon: GraduationCap },
           { key: 'enquiries', label: 'Enquiries', icon: Inbox },
           { key: 'videos', label: 'Video Requests', icon: Video },
+          { key: 'payments', label: 'Payments', icon: CreditCard },
+          { key: 'customers', label: 'Customers', icon: Users },
+          { key: 'codes', label: 'Access Codes', icon: KeyRound },
+          { key: 'products', label: 'Training Plans', icon: Package },
+          { key: 'library', label: 'Learn Library', icon: GraduationCap },
           { key: 'content', label: 'Branding', icon: FileText },
         ] as { key: Tab; label: string; icon: typeof Package }[]).map((t) => (
           <button
