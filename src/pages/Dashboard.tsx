@@ -13,6 +13,8 @@ import {
 import { useAuth } from '@/lib/auth';
 import { usePlanActivations } from '@/lib/hooks';
 import { useEducationalContent } from '@/lib/learnHooks';
+import { useMyQuestions } from '@/lib/askHenri';
+import { classNames } from '@/lib/format';
 import { Card, Spinner, Badge } from '@/components/ui';
 import { InstallAppBanner } from '@/components/InstallApp';
 import { CoachingEnquiryCard } from '@/components/CoachingEnquiryCard';
@@ -23,9 +25,10 @@ import { Thumb } from './Learn';
 import type { EducationalContent } from '@/lib/learn';
 
 export function DashboardPage() {
-  const { profile } = useAuth();
+  const { user, profile } = useAuth();
   const { activations, loading: actLoading } = usePlanActivations();
   const { items: content, loading: contentLoading } = useEducationalContent();
+  const { questions } = useMyQuestions(user?.id);
 
   if (actLoading || contentLoading) {
     return <div className="surface-page"><Spinner className="h-32" /></div>;
@@ -40,33 +43,44 @@ export function DashboardPage() {
   const dayOfYear = Math.floor((Date.now() - new Date(new Date().getFullYear(), 0, 0).getTime()) / 86400000);
   const dailyTip = tips.length > 0 ? tips[dayOfYear % tips.length] : null;
   const fullName = [profile?.first_name, profile?.last_name].filter(Boolean).join(' ') || '[your name]';
-  const currentPlan = activations.find((a) => !a.is_completed && a.product)?.product?.name ?? null;
+  const unseenAnswers = questions.filter((q) => !!q.answer && !q.answer_seen_at).length;
 
   const hour = new Date().getHours();
   const greeting = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
   const today = new Date().toLocaleDateString('en-ZA', { weekday: 'long', day: 'numeric', month: 'long' });
-  const welcomeLine = currentPlan ? currentPlan : "Let's get you started on a plan today.";
 
   return (
     <div className="surface-page space-y-10">
       {/* Welcome */}
-      <div className="animate-fade-in relative isolate">
-        {/* Soft blurred glow behind the card so the page background doesn't cut to solid red at a hard edge. */}
-        <div className="pointer-events-none absolute -inset-3 -z-10 rounded-[2rem] bg-incendo-600/30 blur-xl" aria-hidden="true" />
-        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-incendo-600 to-incendo-700 px-6 py-7 sm:px-8 sm:py-9 text-white shadow-lg">
-          <img
-            src="/assets/images/flame-mark-white.png"
-            alt=""
-            aria-hidden="true"
-            className="absolute -right-3 -bottom-6 h-36 w-auto opacity-10 select-none"
-          />
-          <p className="relative text-xs font-semibold uppercase tracking-wide text-white/70">{today}</p>
-          <div className="relative mt-1.5 flex items-center gap-2">
-            <p className="text-base sm:text-lg text-white/90">{greeting},</p>
-          </div>
-          <h1 className="relative text-3xl sm:text-4xl font-extrabold mt-0.5">{firstName}</h1>
-          <p className="relative mt-2 text-sm sm:text-base text-white/85 max-w-md">{welcomeLine}</p>
-        </div>
+      <div className="animate-fade-in relative overflow-hidden rounded-3xl border border-incendo-200 bg-gradient-to-br from-incendo-50 via-white to-white p-6 sm:p-8">
+        <img
+          src="/assets/images/flame-mark-white.png"
+          alt=""
+          aria-hidden="true"
+          className={classNames(
+            'absolute -right-4 -bottom-6 h-36 w-auto select-none transition-all duration-700',
+            unseenAnswers > 0
+              // Lit up: bright coral, higher opacity, gentle pulse — draws the eye to the notification.
+              ? 'opacity-70 animate-pulse [filter:invert(56%)_sepia(90%)_saturate(2000%)_hue-rotate(324deg)_brightness(1.05)]'
+              // Resting: faint, dark red, just enough texture.
+              : 'opacity-[0.07] [filter:invert(23%)_sepia(84%)_saturate(3000%)_hue-rotate(345deg)]',
+          )}
+        />
+        <p className="relative text-xs font-semibold uppercase tracking-wide text-incendo-600">{today}</p>
+        <p className="relative mt-1.5 text-base sm:text-lg text-ink-700">{greeting},</p>
+        <h1 className="relative text-3xl sm:text-4xl font-extrabold mt-0.5 text-ink-950">{firstName}</h1>
+        {unseenAnswers > 0 && (
+          <Link
+            to="/ask-henri"
+            className="relative mt-3 inline-flex items-center gap-2 rounded-full border border-incendo-200 bg-white px-3.5 py-1.5 text-sm font-semibold text-incendo-700 shadow-sm transition-colors hover:bg-incendo-50"
+          >
+            <MessageCircleQuestion className="h-4 w-4" />
+            {unseenAnswers === 1
+              ? "Henri replied to your question"
+              : `Henri replied to ${unseenAnswers} of your questions`}
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        )}
       </div>
 
       <InstallAppBanner />
