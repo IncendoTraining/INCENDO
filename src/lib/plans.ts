@@ -27,7 +27,7 @@ export function priceLabel(p: Product): string {
   return `R${(p.price_cents / 100).toLocaleString('en-US', { maximumFractionDigits: 0 })}`;
 }
 
-export const DEFAULT_PURCHASE_URL = 'https://incendotraining.com';
+export const DEFAULT_PURCHASE_URL = 'https://incendocoaching.com';
 
 export function purchaseUrl(p: Product): string {
   const url = p.purchase_url?.trim();
