@@ -16,7 +16,7 @@ import { classNames } from '@/lib/format';
 
 const NAV = [
   { to: '/dashboard', label: 'Home', icon: Home },
-  { to: '/plans', label: 'Training Plans', icon: Library },
+  { to: '/plans', label: 'Plans', icon: Library },
   { to: '/learn', label: 'Learn', icon: GraduationCap },
   { to: '/my-training', label: 'My Training', icon: Dumbbell },
   { to: '/ask-henri', label: 'Ask Henri', icon: MessageCircleQuestion },
