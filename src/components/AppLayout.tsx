@@ -151,12 +151,13 @@ export function AppLayout({ children }: { children: ReactNode }) {
         </div>
       </footer>
 
-      {/* Mobile bottom navigation — the five main sections */}
+      {/* Mobile bottom navigation — the five main sections. Floats as a detached
+          pill above the bottom edge, rather than a bar flush against it. */}
       <nav
-        className="lg:hidden fixed bottom-0 inset-x-0 z-40 border-t border-ink-200 bg-white/95 backdrop-blur-md no-tap-highlight pb-[max(0.75rem,env(safe-area-inset-bottom))] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]"
+        className="lg:hidden fixed bottom-[max(1rem,env(safe-area-inset-bottom))] inset-x-4 z-40 no-tap-highlight"
         aria-label="Main navigation"
       >
-        <div className="grid grid-cols-5 px-2 pt-1">
+        <div className="flex rounded-[28px] bg-ink-950/95 backdrop-blur-md shadow-xl shadow-ink-950/25 p-1.5">
           {NAV.map((item) => {
             const active = isActive(item.to);
             return (
@@ -164,12 +165,12 @@ export function AppLayout({ children }: { children: ReactNode }) {
                 key={item.to}
                 to={item.to}
                 className={classNames(
-                  'flex flex-col items-center gap-1 px-1 py-2.5 text-[10px] font-medium leading-tight transition-colors',
-                  active ? 'text-incendo-600' : 'text-ink-700 hover:text-ink-950'
+                  'flex-1 flex flex-col items-center gap-1 px-1 py-2.5 rounded-3xl text-[10px] font-medium leading-tight transition-colors',
+                  active ? 'bg-white text-ink-950' : 'text-white/60 hover:text-white/90'
                 )}
               >
                 <span className="relative">
-                  <item.icon className={classNames('h-5 w-5', active && 'stroke-[2.4]')} />
+                  <item.icon className={classNames('h-5 w-5', active ? 'text-incendo-600 stroke-[2.4]' : 'text-current')} />
                 </span>
                 <span className="text-center">{item.label}</span>
               </Link>
