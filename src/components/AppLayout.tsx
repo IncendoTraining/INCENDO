@@ -157,7 +157,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
         className="lg:hidden fixed bottom-[max(1rem,env(safe-area-inset-bottom))] inset-x-4 z-40 no-tap-highlight"
         aria-label="Main navigation"
       >
-        <div className="flex rounded-2xl border border-incendo-200 bg-gradient-to-br from-incendo-50 via-white to-white backdrop-blur-md shadow-xl shadow-incendo-600/10 p-1.5">
+        <div className="flex rounded-2xl border border-incendo-200 bg-gradient-to-br from-incendo-50/85 via-white/85 to-white/85 backdrop-blur-md shadow-xl shadow-incendo-600/10 p-1.5">
           {NAV.map((item) => {
             const active = isActive(item.to);
             return (
