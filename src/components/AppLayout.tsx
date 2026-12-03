@@ -32,10 +32,12 @@ export function AppLayout({ children }: { children: ReactNode }) {
     location.pathname === to || location.pathname.startsWith(to + '/');
 
   const handleSignOut = async () => {
-    // Navigate away from any RequireAuth-gated route first — clearing the session
-    // while still on one would make it redirect to /signup before we get to '/'.
-    navigate('/');
+    // Sign out first, then navigate with replace: true. If we navigate to '/'
+    // before the session clears, RequireAuth on the page we're leaving can still
+    // redirect to /signup first (its own effect can run after ours). Navigating
+    // last, with replace, always wins that race and lands on the landing page.
     await signOut();
+    navigate('/', { replace: true });
   };
 
   return (

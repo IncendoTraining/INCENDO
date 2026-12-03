@@ -76,10 +76,12 @@ export function AccountPage() {
   };
 
   const handleSignOut = async () => {
-    // Navigate away from this RequireAuth-gated page first — clearing the session
-    // while still on it would make it redirect to /signup before we get to '/'.
-    navigate('/');
+    // Sign out first, then navigate with replace: true. If we navigate to '/'
+    // before the session clears, RequireAuth on this page can still redirect
+    // to /signup first (its own effect can run after ours). Navigating last,
+    // with replace, always wins that race and lands on the landing page.
     await signOut();
+    navigate('/', { replace: true });
   };
 
   return (
