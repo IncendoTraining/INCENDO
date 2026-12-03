@@ -165,7 +165,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
                 key={item.to}
                 to={item.to}
                 className={classNames(
-                  'flex-1 flex flex-col items-center gap-1 px-1 py-2.5 rounded-3xl text-[10px] font-medium leading-tight transition-colors',
+                  'flex-1 flex flex-col items-center gap-1 px-1 py-2.5 rounded-xl text-[10px] font-medium leading-tight transition-colors',
                   active ? 'bg-incendo-500 text-white shadow-md shadow-incendo-600/30' : 'text-ink-700 hover:text-ink-950'
                 )}
               >
