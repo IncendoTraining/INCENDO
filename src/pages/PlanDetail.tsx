@@ -31,7 +31,14 @@ export function PlanDetailPage() {
   const { redeem } = useRedeemPlan();
   const [params, setParams] = useSearchParams();
   const tabParam = params.get('tab');
-  const { state: paymentState, dismiss: dismissPayment } = usePaymentReturn(params.get('payment'), params.get('order'), reloadEntitlements);
+  const handlePaid = async () => {
+    await reloadEntitlements();
+    // Buying a plan should land it straight in My Training, same as clicking "Start
+    // programme" would — no extra step for the athlete. activate() is a no-op if the
+    // plan is already activated, so this is safe to call every time payment confirms.
+    if (product) await progress.activate(product.id);
+  };
+  const { state: paymentState, dismiss: dismissPayment } = usePaymentReturn(params.get('payment'), params.get('order'), handlePaid);
   // Yoco's redirect lands back on this same URL, and the browser can restore whatever
   // scroll position the user was at before checkout — easy to miss the payment banner
   // and newly-unlocked content below it. Jump to the top as soon as we're confirming
