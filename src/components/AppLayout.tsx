@@ -157,7 +157,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
         className="lg:hidden fixed bottom-[max(1rem,env(safe-area-inset-bottom))] inset-x-4 z-40 no-tap-highlight"
         aria-label="Main navigation"
       >
-        <div className="flex rounded-[28px] bg-ink-950/95 backdrop-blur-md shadow-xl shadow-ink-950/25 p-1.5">
+        <div className="flex rounded-[28px] border border-incendo-200 bg-gradient-to-br from-incendo-50 via-white to-white backdrop-blur-md shadow-xl shadow-incendo-600/10 p-1.5">
           {NAV.map((item) => {
             const active = isActive(item.to);
             return (
@@ -166,11 +166,11 @@ export function AppLayout({ children }: { children: ReactNode }) {
                 to={item.to}
                 className={classNames(
                   'flex-1 flex flex-col items-center gap-1 px-1 py-2.5 rounded-3xl text-[10px] font-medium leading-tight transition-colors',
-                  active ? 'bg-white text-ink-950' : 'text-white/60 hover:text-white/90'
+                  active ? 'bg-incendo-500 text-white shadow-md shadow-incendo-600/30' : 'text-ink-700 hover:text-ink-950'
                 )}
               >
                 <span className="relative">
-                  <item.icon className={classNames('h-5 w-5', active ? 'text-incendo-600 stroke-[2.4]' : 'text-current')} />
+                  <item.icon className={classNames('h-5 w-5', active && 'stroke-[2.4]')} />
                 </span>
                 <span className="text-center">{item.label}</span>
               </Link>
