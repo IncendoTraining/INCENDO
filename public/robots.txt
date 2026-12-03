@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+Disallow: /dashboard
+Disallow: /account
+Disallow: /admin
+Disallow: /my-training
+Disallow: /reset-password
+Disallow: /training/
+
+Sitemap: https://incendocoaching.com/sitemap.xml
